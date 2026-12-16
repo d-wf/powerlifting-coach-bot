@@ -1,0 +1,20 @@
+﻿# Ambiente e segredos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Dados/PDFs locais pesados (evita subir livros com copyright pro Git)
+data/raw/*.pdf
+data/processed/
+
+# IDEs
+.vscode/
+.idea/
