@@ -18,3 +18,5 @@ data/processed/
 # IDEs
 .vscode/
 .idea/
+
+data/
