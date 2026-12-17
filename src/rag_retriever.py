@@ -6,8 +6,8 @@ import chromadb
 from src.rag_index import (
     DEFAULT_CHROMA_DIR,
     DEFAULT_COLLECTION_NAME,
-    EMBED_DIM,
-    LocalHashEmbeddingFunction,
+    DEFAULT_EMBEDDING_DEPLOYMENT,
+    AzureEmbeddingFunction,
 )
 
 
@@ -17,9 +17,10 @@ def retrieve_chunks(
     folder: str | None = None,
     persist_dir: Path = DEFAULT_CHROMA_DIR,
     collection_name: str = DEFAULT_COLLECTION_NAME,
+    embedding_deployment: str = DEFAULT_EMBEDDING_DEPLOYMENT,
 ) -> list[dict[str, Any]]:
     client = chromadb.PersistentClient(path=str(persist_dir))
-    ef = LocalHashEmbeddingFunction(dim=EMBED_DIM)
+    ef = AzureEmbeddingFunction(deployment=embedding_deployment)
     collection = client.get_collection(name=collection_name, embedding_function=ef)
 
     where_filter = {"folder": folder} if folder else None
@@ -49,7 +50,7 @@ def retrieve_chunks(
 
 def main() -> None:
     sample_queries = [
-        "squat RPE progression volume",
+        "progressao de volume e gestao de fadiga no agachamento e supino",
         "bench press peaking taper",
         "deadlift fatigue management",
     ]

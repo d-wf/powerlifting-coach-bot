@@ -1,44 +1,50 @@
-﻿import hashlib
-import math
-import re
+﻿import os
 from pathlib import Path
 from typing import Any
 
 import chromadb
 from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+from dotenv import load_dotenv
+from openai import AzureOpenAI
 
 from src.rag_chunking import chunk_documents
 from src.rag_ingest import extract_pdf_pages
 
+load_dotenv()
+
 DEFAULT_CHROMA_DIR = Path("data") / "chroma"
 DEFAULT_COLLECTION_NAME = "powerlifting_docs"
-BATCH_SIZE = 250
-EMBED_DIM = 384
+BATCH_SIZE = 100
+DEFAULT_EMBEDDING_DEPLOYMENT = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT") or "text-embedding-3-small"
 
 
-class LocalHashEmbeddingFunction(EmbeddingFunction[Documents]):
-    def __init__(self, dim: int = EMBED_DIM) -> None:
-        self.dim = dim
+class AzureEmbeddingFunction(EmbeddingFunction[Documents]):
+    def __init__(self, deployment: str = DEFAULT_EMBEDDING_DEPLOYMENT) -> None:
+        api_key = os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY")
+        endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+        api_version = os.getenv("AZURE_OPENAI_API_VERSION") or "2024-12-01-preview"
 
-    def _embed_text(self, text: str) -> list[float]:
-        vec = [0.0] * self.dim
-        tokens = re.findall(r"[a-z0-9_]+", text.lower())
-        if not tokens:
-            return vec
+        if not api_key or not endpoint:
+            raise RuntimeError("Configure AZURE_OPENAI_API_KEY e AZURE_OPENAI_ENDPOINT no .env ou ambiente.")
 
-        for tok in tokens:
-            h = hashlib.blake2b(tok.encode("utf-8"), digest_size=8).digest()
-            idx = int.from_bytes(h[:4], "little") % self.dim
-            sign = 1.0 if (h[4] & 1) == 0 else -1.0
-            vec[idx] += sign
+        self.deployment = deployment
+        self._client = AzureOpenAI(
+            api_key=api_key,
+            azure_endpoint=endpoint,
+            api_version=api_version,
+        )
 
-        norm = math.sqrt(sum(x * x for x in vec))
-        if norm > 0.0:
-            vec = [x / norm for x in vec]
-        return vec
+    def name(self) -> str:
+        return f"azure-{self.deployment}"
 
     def __call__(self, input: Documents) -> Embeddings:
-        return [self._embed_text(doc) for doc in input]
+        texts = [t if t.strip() else " " for t in input]
+        resp = self._client.embeddings.create(
+            model=self.deployment,
+            input=texts,
+        )
+        ordered = sorted(resp.data, key=lambda item: item.index)
+        return [item.embedding for item in ordered]
 
 
 def build_chroma_index(
@@ -47,10 +53,11 @@ def build_chroma_index(
     collection_name: str = DEFAULT_COLLECTION_NAME,
     batch_size: int = BATCH_SIZE,
     reset: bool = True,
+    embedding_deployment: str = DEFAULT_EMBEDDING_DEPLOYMENT,
 ) -> int:
     persist_dir.mkdir(parents=True, exist_ok=True)
     client = chromadb.PersistentClient(path=str(persist_dir))
-    ef = LocalHashEmbeddingFunction(dim=EMBED_DIM)
+    ef = AzureEmbeddingFunction(deployment=embedding_deployment)
 
     if reset:
         existing = [c.name for c in client.list_collections()]
