@@ -1,23 +1,44 @@
-# Powerlifting Coach Bot — Módulo 01 (LLM Core)
+# Powerlifting Coach Bot
 
-Base de engenharia para um assistente de treinamento e **powerlifting** (agachamento, supino e levantamento terra), preparada para evoluir nos próximos módulos do roadmap de AI Engineer (RAG sobre livros/PDFs, agentes/ferramentas, avaliação e observabilidade).
+Assistente especializado em **powerlifting** (agachamento, supino e levantamento terra) construído com **Azure OpenAI** (`gpt-4.1-mini` + `text-embedding-3-small`), **RAG local com ChromaDB** e **agente com _tool calling_**.
 
-## Estrutura do Módulo 01
+## Arquitetura
 
-- `config/settings.py`: configuração tipada via variáveis de ambiente (`.env`).
-- `prompts/coach_system_v1.md` e `src/prompt_loader.py`: _system prompt_ versionado com regras de domínio, limites de segurança e exemplos _few-shot_.
-- `src/client.py` e `src/metrics.py`: abstração de cliente compatível com Azure OpenAI/Foundry, OpenAI e Ollama, com `timeout`, _retry_ com _backoff_ exponencial, _structured outputs_ (`JSON Schema` estrito) e métricas de tokens, latência e custo estimado.
-- `src/lab_params.py`: experimento de `temperature` e `max_tokens`.
-- `src/lab_structured.py`: geração de prescrição de sessão validada por schema Pydantic (`PlanoSessaoPowerlifting`).
-- `src/cli.py`: chat interativo no terminal com janela de histórico de curto prazo.
-- `src/lab_routing.py`: comparativo de perfis/rotas (`rapida_economica` vs. `analise_detalhada`).
-- `tests/test_m01.py`: testes unitários com `pytest` (sem chamadas reais à API).
+- **LLM de chat/agente:** Azure OpenAI (`gpt-4.1-mini`)
+- **Embeddings semânticos:** Azure OpenAI (`text-embedding-3-small`)
+- **Vector Store:** ChromaDB local (`data/chroma/`, 6.290 chunks)
+- **Ferramentas (_Tools_):** cálculo multi-fórmula de 1RM (`estimate_1rm`), carga por % de 1RM (`working_weight_from_1rm`) e busca nos documentos (`search_training_docs`)
 
-## Como executar
+## Progresso do Projeto
 
-1. Crie o ambiente virtual e instale as dependências:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
+- **Módulo 01 — LLM Core:** setup seguro (`.env`), cliente resiliente, parâmetros/tokens, prompt engineering estruturado, _structured outputs_, memória de curto prazo na CLI e testes (`tests/test_m01.py`).
+- **Módulo 02 — RAG Pipeline:** ingestão de PDFs com metadados (`src/rag_ingest.py`), _chunking_ (`src/rag_chunking.py`), indexação vetorial no Chroma (`src/rag_index.py`), _retriever_ (`src/rag_retriever.py`), coach com citações (`src/rag_coach.py`), documentação (`docs/m02_rag.md`) e testes (`tests/test_m02.py`).
+- **Módulo 03 — Agentes, Ferramentas e Avaliação:** ferramentas determinísticas (`src/coach_tools.py`), loop de _tool calling_ (`src/coach_agent.py`), migração para embeddings semânticos `text-embedding-3-small` via Azure Foundry, avaliação RAG (`src/rag_eval.py` — 4/4, 100% de aderência de citação em `data/eval_m03_rag.json`), documentação (`docs/m03_agents_eval.md`) e testes (`tests/test_m03.py`).
+
+## Configuração (.env)
+
+Crie um arquivo `.env` na raiz do projeto com:
+
+LLM_PROVIDER=azure
+AZURE_OPENAI_ENDPOINT=https://seu-endpoint.services.ai.azure.com/
+AZURE_OPENAI_API_KEY=sua_chave_aqui
+AZURE_OPENAI_DEPLOYMENT=gpt-4.1-mini
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
+AZURE_OPENAI_API_VERSION=2024-10-21
+
+## Como Executar
+
+Reindexar PDFs de data/raw/ no ChromaDB com Azure embeddings:
+python -m src.rag_index
+
+Testar busca semântica (Retriever):
+python -m src.rag_retriever
+
+Executar o agente com tool calling:
+python -m src.coach_agent
+
+Rodar avaliação RAG (gera data/eval_m03_rag.json):
+python -m src.rag_eval
+
+Rodar testes automatizados:
+pytest -q tests\test_m02.py tests\test_m03.py
