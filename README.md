@@ -15,7 +15,7 @@ Assistente especializado em **powerlifting** (agachamento, supino e levantamento
 - **Módulo 02 — RAG Pipeline:** ingestão de PDFs com metadados (`src/rag_ingest.py`), _chunking_ (`src/rag_chunking.py`), indexação vetorial no Chroma (`src/rag_index.py`), _retriever_ (`src/rag_retriever.py`), coach com citações (`src/rag_coach.py`), documentação (`docs/m02_rag.md`) e testes (`tests/test_m02.py`).
 - **Módulo 03 — Agentes, Ferramentas e Avaliação:** ferramentas determinísticas (`src/coach_tools.py`), loop de _tool calling_ (`src/coach_agent.py`), migração para embeddings semânticos `text-embedding-3-small` via Azure Foundry, avaliação RAG (`src/rag_eval.py` — 4/4, 100% de aderência de citação em `data/eval_m03_rag.json`), documentação (`docs/m03_agents_eval.md`) e testes (`tests/test_m03.py`).
 - **Módulo 04 — API, Interface e Operação:** API FastAPI + Swagger (`src/api.py` com `/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`), histórico de conversa por `session_id`/`history`, logs estruturados em JSON, `Dockerfile`/`.dockerignore`, coleção Postman (`docs/postman_collection.json`), documentação (`docs/m04_api.md`) e testes (`tests/test_m04.py`).
-- **Módulo 05 — Frontend Web (PowerCoach Pro):** interface em React + Vite + TypeScript + Tailwind CSS (`frontend/`) com chat multi-turno (`session_id`, `Shift+Enter`), calculadoras de 1RM e carga percentual, tema Azul Marinho/Branco/Vermelho e CORS configurável via `CORS_ORIGINS`.
+- **Módulo 05 — Frontend Web (PowerCoach Pro):** interface em React + Vite + TypeScript + Tailwind CSS (`frontend/`) com chat multi-turno (`session_id`, `Shift+Enter`), calculadoras de 1RM e carga percentual, tema Azul Marinho/Branco/Vermelho, persistência opcional com Redis (`REDIS_URL`), testes Vitest (`npm test`), Docker Compose (`docker-compose.yml`) e documentação (`docs/m05_frontend.md`).
 
 ## Configuração (.env)
 
@@ -50,4 +50,8 @@ Rodar avaliação RAG (gera data/eval_m03_rag.json):
 python -m src.rag_eval
 
 Rodar testes automatizados:
-pytest -q tests\test_m02.py tests\test_m03.py tests\test_m04.py
+pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.py
+cd frontend; npm test
+
+Subir stack completa com Docker Compose (Redis + API + Frontend):
+docker compose up --build

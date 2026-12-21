@@ -169,3 +169,50 @@ def test_cors_allows_configured_origin(monkeypatch):
     )
     assert resp.status_code == 200
     assert resp.headers.get("access-control-allow-origin") == test_origin
+
+
+def test_coach_agent_redis_session_persistence(monkeypatch):
+    from types import SimpleNamespace
+    from src import coach_agent
+
+    fake_redis_db: dict[str, str] = {}
+
+    class FakeRedis:
+        def get(self, key: str):
+            return fake_redis_db.get(key)
+
+        def setex(self, key: str, ttl: int, value: str):
+            fake_redis_db[key] = value
+
+        def delete(self, key: str):
+            fake_redis_db.pop(key, None)
+
+    class FakeCompletions:
+        def create(self, model, messages, tools, tool_choice):
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content="Resposta Redis", tool_calls=None)
+                    )
+                ]
+            )
+
+    class FakeClient:
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr(coach_agent, "_get_redis_client", lambda: FakeRedis())
+    monkeypatch.setattr(coach_agent, "_build_openai_client", lambda: FakeClient())
+
+    coach_agent.clear_session_history("redis-01")
+    out = coach_agent.run_coach_agent("Teste Redis", session_id="redis-01")
+    assert out["answer"] == "Resposta Redis"
+
+    saved = coach_agent.get_session_history("redis-01")
+    assert saved == [
+        {"role": "user", "content": "Teste Redis"},
+        {"role": "assistant", "content": "Resposta Redis"},
+    ]
+
+    coach_agent.clear_session_history("redis-01")
+    assert coach_agent.get_session_history("redis-01") == []

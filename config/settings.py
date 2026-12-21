@@ -26,5 +26,8 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = ""
 
+    redis_url: str = ""
+    redis_session_ttl_seconds: int = 86400
+
 
 settings = Settings()

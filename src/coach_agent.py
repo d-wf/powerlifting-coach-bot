@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from config.settings import settings
 from src.coach_tools import estimate_1rm, search_training_docs, working_weight_from_1rm
 
 logger = logging.getLogger("powerlifting_coach.agent")
@@ -107,15 +108,55 @@ SYSTEM_PROMPT = (
 )
 
 _SESSION_STORE: dict[str, list[dict[str, Any]]] = {}
+_REDIS_KEY_PREFIX = "powercoach:session:"
+
+
+def _get_redis_client():
+    redis_url = os.getenv("REDIS_URL", settings.redis_url).strip()
+    if not redis_url:
+        return None
+    import redis
+
+    return redis.Redis.from_url(redis_url, decode_responses=True)
 
 
 def get_session_history(session_id: str) -> list[dict[str, Any]]:
-    """Retorna uma cópia do histórico em memória de uma sessão."""
+    """Retorna o histórico de uma sessão (Redis se configurado, senão memória)."""
+    client = _get_redis_client()
+    if client is not None:
+        try:
+            raw = client.get(f"{_REDIS_KEY_PREFIX}{session_id}")
+            return json.loads(raw) if raw else []
+        except Exception as exc:
+            _log_structured(logging.ERROR, "redis_get_error", session_id=session_id, error=str(exc))
     return list(_SESSION_STORE.get(session_id, []))
 
 
+def _save_session_history(session_id: str, turns: list[dict[str, Any]]) -> None:
+    """Persiste o histórico da sessão no Redis (com TTL) ou em memória."""
+    client = _get_redis_client()
+    if client is not None:
+        try:
+            ttl = int(os.getenv("REDIS_SESSION_TTL_SECONDS", str(settings.redis_session_ttl_seconds)))
+            client.setex(
+                f"{_REDIS_KEY_PREFIX}{session_id}",
+                ttl,
+                json.dumps(turns, ensure_ascii=False),
+            )
+            return
+        except Exception as exc:
+            _log_structured(logging.ERROR, "redis_set_error", session_id=session_id, error=str(exc))
+    _SESSION_STORE[session_id] = turns
+
+
 def clear_session_history(session_id: str) -> None:
-    """Remove o histórico em memória de uma sessão."""
+    """Remove o histórico de uma sessão do Redis e da memória."""
+    client = _get_redis_client()
+    if client is not None:
+        try:
+            client.delete(f"{_REDIS_KEY_PREFIX}{session_id}")
+        except Exception as exc:
+            _log_structured(logging.ERROR, "redis_delete_error", session_id=session_id, error=str(exc))
     _SESSION_STORE.pop(session_id, None)
 
 
@@ -179,11 +220,14 @@ def run_coach_agent(
         if not tool_calls:
             answer = msg.content or ""
             if session_id is not None:
-                _SESSION_STORE[session_id] = [
-                    *prior_turns,
-                    {"role": "user", "content": prompt},
-                    {"role": "assistant", "content": answer},
-                ]
+                _save_session_history(
+                    session_id,
+                    [
+                        *prior_turns,
+                        {"role": "user", "content": prompt},
+                        {"role": "assistant", "content": answer},
+                    ],
+                )
             latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
             _log_structured(
                 logging.INFO,
@@ -237,11 +281,14 @@ def run_coach_agent(
         latency_ms=latency_ms,
     )
     if session_id is not None:
-        _SESSION_STORE[session_id] = [
-            *prior_turns,
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": fallback_answer},
-        ]
+        _save_session_history(
+            session_id,
+            [
+                *prior_turns,
+                {"role": "user", "content": prompt},
+                {"role": "assistant", "content": fallback_answer},
+            ],
+        )
     return {
         "answer": fallback_answer,
         "tools_used": executed_tools,

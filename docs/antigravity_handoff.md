@@ -54,10 +54,10 @@ LLM_MAX_RETRIES=3
 - `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`) com validação Pydantic, `CORSMiddleware` configurável e logs estruturados de latência/erros.
 - `src/rag_eval.py` — Script de avaliação objetiva do RAG (`DEFAULT_EVAL_CASES`), gera relatório em `data/eval_m03_rag.json`.
 - `tests/test_m01.py`, `tests/test_m02.py`, `tests/test_m03.py`, `tests/test_m04.py` — Suíte de testes unitários e de endpoints com `pytest`.
-- `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md` — Documentações dos módulos concluídos.
+- `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md`, `docs/m05_frontend.md` — Documentações dos módulos concluídos.
 - `docs/postman_collection.json` — Coleção Postman com exemplos para todos os endpoints da API.
-- `Dockerfile` e `.dockerignore` — Empacotamento da API FastAPI.
-- `frontend/` — Frontend Web **PowerCoach Pro** em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `.env.example`) com tema Azul Marinho / Branco / acento Vermelho SBD.
+- `Dockerfile`, `.dockerignore`, `frontend/Dockerfile`, `frontend/.dockerignore`, `docker-compose.yml` — Empacotamento e orquestração (Redis + API + Frontend).
+- `frontend/` — Frontend Web **PowerCoach Pro** em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `App.test.tsx`, `.env.example`) com testes Vitest.
 - `README.md` — Documentação principal atualizada até o Módulo 05.
 
 ---
@@ -101,6 +101,9 @@ LLM_MAX_RETRIES=3
 - [x] Setup do projeto `frontend/` com React + Vite + TypeScript + Tailwind CSS v4 e `frontend/.env.example` (`VITE_API_URL`).
 - [x] Cliente tipado (`frontend/src/api.ts`), chat multi-turno com `session_id` e `textarea` com `Shift+Enter` (`ChatPanel.tsx`), calculadoras de 1RM (fórmulas capitalizadas) e carga (`CalculatorsPanel.tsx`), e layout **PowerCoach Pro** com tema SBD Azul Marinho/Branco/Vermelho (`App.tsx`).
 - [x] Build de produção validado (`npm run build` / `tsc -b && vite build`) e validado visualmente no navegador.
+- [x] Persistência de sessões com **Redis** (`REDIS_URL`, `REDIS_SESSION_TTL_SECONDS`, fallback para memória) + teste unitário (`test_coach_agent_redis_session_persistence` — 19 passed no conjunto `test_m01`–`test_m04`).
+- [x] Testes automatizados do frontend com **Vitest + React Testing Library** (`frontend/src/App.test.tsx` — 3 passed).
+- [x] Orquestração Docker completa (`docker-compose.yml` com `redis`, `api` e `frontend/Dockerfile`), `docs/m05_frontend.md` e `docker compose config` validado.
 
 ---
 
@@ -128,11 +131,9 @@ pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.p
 ---
 
 ## 6. O Que Falta / Próximos Passos Opcionais
-Todos os módulos planejados (01 a 05) estão concluídos e validados. O que falta ou fica como evolução opcional:
-1. **Commit/push das últimas alterações de UI/docs e encerrar servidores locais** (quando finalizar os testes no navegador).
-2. **Testes automatizados no frontend (opcional):** adicionar testes de componente (ex.: Vitest + React Testing Library) e `docs/m05_frontend.md` se desejar.
-3. **Build em container (opcional):** validar `docker build` / `docker run` caso vá publicar a API em container.
-4. **Persistência de sessões (opcional):** trocar `_SESSION_STORE` em memória por SQLite/Redis caso precise manter histórico entre reinicializações da API.
+Todos os módulos planejados (01 a 05), incluindo Redis, testes automatizados de backend/frontend e Docker Compose, estão concluídos e validados. Fica apenas:
+1. **Encerrar servidores locais de desenvolvimento** (`uvicorn` e `vite`) quando finalizar os testes no navegador.
+2. **Subir via `docker compose up --build`** caso queira rodar a stack containerizada (Redis + API + Nginx).
 
 ---
 
