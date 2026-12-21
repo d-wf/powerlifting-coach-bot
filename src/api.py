@@ -1,10 +1,21 @@
-from typing import Literal
+import json
+import logging
+import time
+from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from src.coach_agent import run_coach_agent
 from src.coach_tools import estimate_1rm, working_weight_from_1rm
+
+logger = logging.getLogger("powerlifting_coach.api")
+
+
+def _log_api_event(level: int, event: str, **fields: Any) -> None:
+    payload = {"event": event, **fields}
+    logger.log(level, json.dumps(payload, ensure_ascii=False))
+
 
 app = FastAPI(
     title="Powerlifting Coach Bot API",
@@ -68,6 +79,35 @@ class WorkingWeightResponse(BaseModel):
     target_weight_kg: float
 
 
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        _log_api_event(
+            logging.ERROR,
+            "http_request_error",
+            method=request.method,
+            path=request.url.path,
+            latency_ms=latency_ms,
+            error=str(exc),
+        )
+        raise
+
+    latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    _log_api_event(
+        logging.INFO,
+        "http_request",
+        method=request.method,
+        path=request.url.path,
+        status_code=response.status_code,
+        latency_ms=latency_ms,
+    )
+    return response
+
+
 @app.get("/health", response_model=HealthResponse, tags=["Operação"])
 def health() -> HealthResponse:
     """Verifica se a API está ativa."""
@@ -77,6 +117,7 @@ def health() -> HealthResponse:
 @app.post("/ask", response_model=AskResponse, tags=["Coach"])
 def ask_coach(payload: AskRequest) -> AskResponse:
     """Envia uma pergunta ao agente de powerlifting com tool calling e suporte a contexto."""
+    start_time = time.perf_counter()
     history_dicts = (
         [msg.model_dump() for msg in payload.history]
         if payload.history is not None
@@ -90,11 +131,29 @@ def ask_coach(payload: AskRequest) -> AskResponse:
             session_id=payload.session_id,
         )
     except Exception as exc:
+        latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+        _log_api_event(
+            logging.ERROR,
+            "ask_coach_error",
+            session_id=payload.session_id,
+            latency_ms=latency_ms,
+            error=str(exc),
+        )
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    tools_used = result.get("tools_used", [])
+    _log_api_event(
+        logging.INFO,
+        "ask_coach_success",
+        session_id=result.get("session_id", payload.session_id),
+        tools_used=tools_used,
+        latency_ms=latency_ms,
+    )
 
     return AskResponse(
         answer=result.get("answer", ""),
-        tools_used=result.get("tools_used", []),
+        tools_used=tools_used,
         session_id=result.get("session_id", payload.session_id),
     )
 

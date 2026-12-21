@@ -1,5 +1,7 @@
 ﻿import json
+import logging
 import os
+import time
 from typing import Any
 
 from dotenv import load_dotenv
@@ -7,6 +9,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from src.coach_tools import estimate_1rm, search_training_docs, working_weight_from_1rm
+
+logger = logging.getLogger("powerlifting_coach.agent")
+
+
+def _log_structured(level: int, event: str, **fields: Any) -> None:
+    payload = {"event": event, **fields}
+    logger.log(level, json.dumps(payload, ensure_ascii=False))
 
 TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
@@ -137,8 +146,9 @@ def run_coach_agent(
     ]
 
     executed_tools: list[str] = []
+    start_time = time.perf_counter()
 
-    for _ in range(max_steps):
+    for step in range(1, max_steps + 1):
         resp = client.chat.completions.create(
             model=model,
             messages=messages,
@@ -174,6 +184,15 @@ def run_coach_agent(
                     {"role": "user", "content": prompt},
                     {"role": "assistant", "content": answer},
                 ]
+            latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+            _log_structured(
+                logging.INFO,
+                "agent_completed",
+                session_id=session_id,
+                steps=step,
+                tools_used=executed_tools,
+                latency_ms=latency_ms,
+            )
             return {
                 "answer": answer,
                 "tools_used": executed_tools,
@@ -191,6 +210,13 @@ def run_coach_agent(
                 result = fn(**args) if fn else {"error": f"Ferramenta desconhecida: {fn_name}"}
             except Exception as exc:
                 result = {"error": str(exc)}
+                _log_structured(
+                    logging.ERROR,
+                    "tool_execution_error",
+                    tool_name=fn_name,
+                    session_id=session_id,
+                    error=str(exc),
+                )
 
             messages.append(
                 {
@@ -201,6 +227,15 @@ def run_coach_agent(
             )
 
     fallback_answer = "Limite de passos do agente atingido sem resposta final."
+    latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    _log_structured(
+        logging.WARNING,
+        "agent_max_steps_reached",
+        session_id=session_id,
+        max_steps=max_steps,
+        tools_used=executed_tools,
+        latency_ms=latency_ms,
+    )
     if session_id is not None:
         _SESSION_STORE[session_id] = [
             *prior_turns,

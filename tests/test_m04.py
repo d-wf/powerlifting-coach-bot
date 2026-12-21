@@ -123,3 +123,29 @@ def test_coach_agent_session_history(monkeypatch):
     assert seen_messages[1][1] == {"role": "user", "content": "Meu supino é 140 kg."}
     assert seen_messages[1][2] == {"role": "assistant", "content": "Turno 1"}
     coach_agent.clear_session_history("sessao-teste")
+
+
+def test_structured_logging_on_ask(monkeypatch, caplog):
+    import json
+    import logging
+
+    def fake_run_coach_agent(prompt: str, max_steps: int = 5, history=None, session_id=None):
+        return {
+            "answer": "Ok",
+            "tools_used": ["estimate_1rm"],
+            "session_id": session_id,
+        }
+
+    monkeypatch.setattr("src.api.run_coach_agent", fake_run_coach_agent)
+    with caplog.at_level(logging.INFO, logger="powerlifting_coach.api"):
+        resp = client.post("/ask", json={"prompt": "Teste log", "session_id": "log-01"})
+
+    assert resp.status_code == 200
+    events = [json.loads(r.message) for r in caplog.records if r.name == "powerlifting_coach.api"]
+    ask_event = next(e for e in events if e["event"] == "ask_coach_success")
+    assert ask_event["session_id"] == "log-01"
+    assert ask_event["tools_used"] == ["estimate_1rm"]
+    assert isinstance(ask_event["latency_ms"], float)
+    http_event = next(e for e in events if e["event"] == "http_request")
+    assert http_event["status_code"] == 200
+    assert http_event["path"] == "/ask"
