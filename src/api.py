@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -18,14 +20,29 @@ class HealthResponse(BaseModel):
     status: str = Field(..., examples=["ok"])
 
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1)
+
+
 class AskRequest(BaseModel):
     prompt: str = Field(..., min_length=1, description="Pergunta ou solicitação para o coach.")
     max_steps: int = Field(default=5, ge=1, le=10, description="Máximo de iterações do loop de tool calling.")
+    session_id: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Identificador opcional de sessão em memória para manter contexto entre turnos.",
+    )
+    history: list[ChatMessage] | None = Field(
+        default=None,
+        description="Histórico explícito de mensagens anteriores (sobrescreve session_id se fornecido).",
+    )
 
 
 class AskResponse(BaseModel):
     answer: str
     tools_used: list[str]
+    session_id: str | None = None
 
 
 class OneRMRequest(BaseModel):
@@ -59,15 +76,26 @@ def health() -> HealthResponse:
 
 @app.post("/ask", response_model=AskResponse, tags=["Coach"])
 def ask_coach(payload: AskRequest) -> AskResponse:
-    """Envia uma pergunta ao agente de powerlifting com tool calling."""
+    """Envia uma pergunta ao agente de powerlifting com tool calling e suporte a contexto."""
+    history_dicts = (
+        [msg.model_dump() for msg in payload.history]
+        if payload.history is not None
+        else None
+    )
     try:
-        result = run_coach_agent(prompt=payload.prompt, max_steps=payload.max_steps)
+        result = run_coach_agent(
+            prompt=payload.prompt,
+            max_steps=payload.max_steps,
+            history=history_dicts,
+            session_id=payload.session_id,
+        )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     return AskResponse(
         answer=result.get("answer", ""),
         tools_used=result.get("tools_used", []),
+        session_id=result.get("session_id", payload.session_id),
     )
 
 

@@ -91,19 +91,48 @@ def _get_model_name() -> str:
     )
 
 
-def run_coach_agent(prompt: str, max_steps: int = 5) -> dict[str, Any]:
+SYSTEM_PROMPT = (
+    "És um treinador de powerlifting (agachamento, supino e levantamento terra). "
+    "Usa as ferramentas disponíveis sempre que precisares calcular 1RM/cargas ou consultar "
+    "a base documental de treino. Quando usares dados de documentos, cita arquivo e página."
+)
+
+_SESSION_STORE: dict[str, list[dict[str, Any]]] = {}
+
+
+def get_session_history(session_id: str) -> list[dict[str, Any]]:
+    """Retorna uma cópia do histórico em memória de uma sessão."""
+    return list(_SESSION_STORE.get(session_id, []))
+
+
+def clear_session_history(session_id: str) -> None:
+    """Remove o histórico em memória de uma sessão."""
+    _SESSION_STORE.pop(session_id, None)
+
+
+def run_coach_agent(
+    prompt: str,
+    max_steps: int = 5,
+    history: list[dict[str, Any]] | None = None,
+    session_id: str | None = None,
+) -> dict[str, Any]:
     client = _build_openai_client()
     model = _get_model_name()
 
+    if history is not None:
+        prior_turns = [
+            {"role": m["role"], "content": m["content"]}
+            for m in history
+            if m.get("role") in {"user", "assistant"} and m.get("content")
+        ]
+    elif session_id is not None:
+        prior_turns = get_session_history(session_id)
+    else:
+        prior_turns = []
+
     messages: list[dict[str, Any]] = [
-        {
-            "role": "system",
-            "content": (
-                "És um treinador de powerlifting (agachamento, supino e levantamento terra). "
-                "Usa as ferramentas disponíveis sempre que precisares calcular 1RM/cargas ou consultar "
-                "a base documental de treino. Quando usares dados de documentos, cita arquivo e página."
-            ),
-        },
+        {"role": "system", "content": SYSTEM_PROMPT},
+        *prior_turns,
         {"role": "user", "content": prompt},
     ]
 
@@ -138,9 +167,17 @@ def run_coach_agent(prompt: str, max_steps: int = 5) -> dict[str, Any]:
         messages.append(assistant_entry)
 
         if not tool_calls:
+            answer = msg.content or ""
+            if session_id is not None:
+                _SESSION_STORE[session_id] = [
+                    *prior_turns,
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": answer},
+                ]
             return {
-                "answer": msg.content or "",
+                "answer": answer,
                 "tools_used": executed_tools,
+                "session_id": session_id,
             }
 
         for tc in tool_calls:
@@ -163,9 +200,17 @@ def run_coach_agent(prompt: str, max_steps: int = 5) -> dict[str, Any]:
                 }
             )
 
+    fallback_answer = "Limite de passos do agente atingido sem resposta final."
+    if session_id is not None:
+        _SESSION_STORE[session_id] = [
+            *prior_turns,
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": fallback_answer},
+        ]
     return {
-        "answer": "Limite de passos do agente atingido sem resposta final.",
+        "answer": fallback_answer,
         "tools_used": executed_tools,
+        "session_id": session_id,
     }
 
 

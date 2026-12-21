@@ -38,28 +38,88 @@ def test_calc_working_weight_endpoint():
 
 
 def test_ask_endpoint_success_and_error(monkeypatch):
-    def fake_run_coach_agent(prompt: str, max_steps: int = 5):
+    captured_calls = []
+
+    def fake_run_coach_agent(prompt: str, max_steps: int = 5, history=None, session_id=None):
+        captured_calls.append(
+            {
+                "prompt": prompt,
+                "max_steps": max_steps,
+                "history": history,
+                "session_id": session_id,
+            }
+        )
         return {
             "answer": f"Resposta para: {prompt}",
             "tools_used": ["estimate_1rm"],
+            "session_id": session_id,
         }
 
     monkeypatch.setattr("src.api.run_coach_agent", fake_run_coach_agent)
 
-    ok = client.post("/ask", json={"prompt": "Qual meu 1RM para 160 kg x 5?", "max_steps": 3})
+    ok = client.post(
+        "/ask",
+        json={
+            "prompt": "Qual meu 1RM para 160 kg x 5?",
+            "max_steps": 3,
+            "session_id": "atleta-01",
+            "history": [{"role": "user", "content": "Oi"}, {"role": "assistant", "content": "Olá!"}],
+        },
+    )
     assert ok.status_code == 200
     assert ok.json() == {
         "answer": "Resposta para: Qual meu 1RM para 160 kg x 5?",
         "tools_used": ["estimate_1rm"],
+        "session_id": "atleta-01",
     }
+    assert captured_calls[0]["session_id"] == "atleta-01"
+    assert len(captured_calls[0]["history"]) == 2
 
     empty_prompt = client.post("/ask", json={"prompt": ""})
     assert empty_prompt.status_code == 422
 
-    def failing_run_coach_agent(prompt: str, max_steps: int = 5):
+    def failing_run_coach_agent(prompt: str, max_steps: int = 5, history=None, session_id=None):
         raise RuntimeError("Falha simulada no agente")
 
     monkeypatch.setattr("src.api.run_coach_agent", failing_run_coach_agent)
     err = client.post("/ask", json={"prompt": "Teste de erro"})
     assert err.status_code == 500
     assert "Falha simulada no agente" in err.json()["detail"]
+
+
+def test_coach_agent_session_history(monkeypatch):
+    from types import SimpleNamespace
+    from src import coach_agent
+
+    coach_agent.clear_session_history("sessao-teste")
+    seen_messages = []
+
+    class FakeCompletions:
+        def create(self, model, messages, tools, tool_choice):
+            seen_messages.append(list(messages))
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(
+                            content=f"Turno {len(seen_messages)}",
+                            tool_calls=None,
+                        )
+                    )
+                ]
+            )
+
+    class FakeClient:
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr(coach_agent, "_build_openai_client", lambda: FakeClient())
+
+    first = coach_agent.run_coach_agent("Meu supino é 140 kg.", session_id="sessao-teste")
+    second = coach_agent.run_coach_agent("Qual carga para 80%?", session_id="sessao-teste")
+
+    assert first["answer"] == "Turno 1"
+    assert second["answer"] == "Turno 2"
+    assert len(seen_messages[1]) == 4
+    assert seen_messages[1][1] == {"role": "user", "content": "Meu supino é 140 kg."}
+    assert seen_messages[1][2] == {"role": "assistant", "content": "Turno 1"}
+    coach_agent.clear_session_history("sessao-teste")
