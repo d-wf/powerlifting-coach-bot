@@ -149,3 +149,23 @@ def test_structured_logging_on_ask(monkeypatch, caplog):
     http_event = next(e for e in events if e["event"] == "http_request")
     assert http_event["status_code"] == 200
     assert http_event["path"] == "/ask"
+
+
+def test_cors_allows_configured_origin(monkeypatch):
+    import importlib
+    import src.api as api_module
+
+    test_origin = "http://localhost:5173"
+    monkeypatch.setenv("CORS_ORIGINS", test_origin)
+    reloaded = importlib.reload(api_module)
+    cors_client = TestClient(reloaded.app)
+
+    resp = cors_client.options(
+        "/ask",
+        headers={
+            "Origin": test_origin,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == test_origin

@@ -1,11 +1,14 @@
 import json
 import logging
+import os
 import time
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from config.settings import settings
 from src.coach_agent import run_coach_agent
 from src.coach_tools import estimate_1rm, working_weight_from_1rm
 
@@ -24,6 +27,17 @@ app = FastAPI(
         "tool calling e cálculos determinísticos de 1RM e cargas de treino."
     ),
     version="0.4.0",
+)
+
+_raw_origins = os.getenv("CORS_ORIGINS", settings.cors_origins)
+_cors_origins = [origin.strip() for origin in _raw_origins.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

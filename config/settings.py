@@ -22,5 +22,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 3
 
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    cors_origins: str = ""
+
 
 settings = Settings()

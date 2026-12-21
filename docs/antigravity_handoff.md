@@ -50,17 +50,19 @@ LLM_MAX_RETRIES=3
   - `working_weight_from_1rm(one_rm, percentage)` — Cálculo da carga de trabalho.
   - `search_training_docs(query, top_k, folder)` — Consulta ao índice ChromaDB.
 - `src/coach_agent.py` — Loop de *Tool Calling* (`run_coach_agent`) com `gpt-4.1-mini`, registro de ferramentas (`TOOL_DEFINITIONS` / `TOOL_REGISTRY`), histórico por `session_id`/`history` e logs estruturados.
-- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`) com validação Pydantic e logs estruturados de latência/erros.
+- `config/settings.py` — Configurações centralizadas via `.env` (`api_host`, `api_port`, `cors_origins` e parâmetros de LLM).
+- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`) com validação Pydantic, `CORSMiddleware` configurável e logs estruturados de latência/erros.
 - `src/rag_eval.py` — Script de avaliação objetiva do RAG (`DEFAULT_EVAL_CASES`), gera relatório em `data/eval_m03_rag.json`.
 - `tests/test_m01.py`, `tests/test_m02.py`, `tests/test_m03.py`, `tests/test_m04.py` — Suíte de testes unitários e de endpoints com `pytest`.
 - `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md` — Documentações dos módulos concluídos.
 - `docs/postman_collection.json` — Coleção Postman com exemplos para todos os endpoints da API.
 - `Dockerfile` e `.dockerignore` — Empacotamento da API FastAPI.
-- `README.md` — Documentação principal atualizada até o Módulo 04.
+- `frontend/` — Frontend Web em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `.env.example`).
+- `README.md` — Documentação principal atualizada até o Módulo 05.
 
 ---
 
-## 4. Progresso Concluído (Módulos 01 a 04)
+## 4. Progresso Concluído (Módulos 01 a 05)
 
 ### Módulo 01 — LLM Core (Concluído)
 - [x] Setup do projeto, `.env` e cliente resiliente com retries/timeout.
@@ -94,6 +96,12 @@ LLM_MAX_RETRIES=3
 - [x] Empacotamento: `Dockerfile` e `.dockerignore` (ignorando `.env`, `data/raw/` e `.venv/`).
 - [x] Checkpoint: `tests/test_m04.py` (17 passed no conjunto `test_m01`–`test_m04`), `docs/m04_api.md`, `docs/postman_collection.json`, teste de fumaça ao vivo na API e atualização do `README.md`.
 
+### Módulo 05 — Frontend Web React (Concluído)
+- [x] CORS configurável em `src/api.py` via `CORS_ORIGINS` (`config/settings.py` e `.env.example`) + teste `test_cors_allows_configured_origin` (`tests/test_m04.py` — 18 passed).
+- [x] Setup do projeto `frontend/` com React + Vite + TypeScript + Tailwind CSS v4 e `frontend/.env.example` (`VITE_API_URL`).
+- [x] Cliente tipado (`frontend/src/api.ts`), chat multi-turno com `session_id` (`ChatPanel.tsx`), calculadoras de 1RM e carga (`CalculatorsPanel.tsx`) e layout principal (`App.tsx`).
+- [x] Build de produção validado (`npm run build` / `tsc -b && vite build`).
+
 ---
 
 ## 5. Comandos Úteis
@@ -120,10 +128,11 @@ pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.p
 ---
 
 ## 6. O Que Falta / Próximos Passos Opcionais
-Todos os módulos planejados (01 a 04) estão concluídos e validados (incluindo teste de fumaça ao vivo via FastAPI/Swagger). Como evoluções opcionais para o projeto:
-1. **Build em container (opcional):** validar `docker build` / `docker run` caso vá publicar a API em container.
-2. **Interface Web / Frontend (opcional):** conectar um frontend simples (ex.: Streamlit, Gradio ou web app) consumindo `POST /ask`, `POST /calc/1rm` e `POST /calc/working-weight`.
-3. **Persistência de sessões (opcional):** trocar `_SESSION_STORE` em memória por SQLite/Redis caso precise manter histórico entre reinicializações da API.
+Todos os módulos planejados (01 a 05) estão implementados. O que falta ou fica como evolução opcional:
+1. **Teste visual end-to-end no navegador:** subir backend (`uvicorn src.api:app --reload`) + frontend (`cd frontend; npm run dev`) com `CORS_ORIGINS=http://localhost:5173` no `.env` e validar o fluxo completo na UI.
+2. **Testes automatizados no frontend (opcional):** adicionar testes de componente (ex.: Vitest + React Testing Library) e `docs/m05_frontend.md` se desejar.
+3. **Build em container (opcional):** validar `docker build` / `docker run` caso vá publicar a API em container.
+4. **Persistência de sessões (opcional):** trocar `_SESSION_STORE` em memória por SQLite/Redis caso precise manter histórico entre reinicializações da API.
 
 ---
 
