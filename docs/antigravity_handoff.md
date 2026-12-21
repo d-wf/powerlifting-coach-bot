@@ -57,7 +57,7 @@ LLM_MAX_RETRIES=3
 - `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md` — Documentações dos módulos concluídos.
 - `docs/postman_collection.json` — Coleção Postman com exemplos para todos os endpoints da API.
 - `Dockerfile` e `.dockerignore` — Empacotamento da API FastAPI.
-- `frontend/` — Frontend Web em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `.env.example`).
+- `frontend/` — Frontend Web **PowerCoach Pro** em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `.env.example`) com tema Azul Marinho / Branco / acento Vermelho SBD.
 - `README.md` — Documentação principal atualizada até o Módulo 05.
 
 ---
@@ -99,8 +99,8 @@ LLM_MAX_RETRIES=3
 ### Módulo 05 — Frontend Web React (Concluído)
 - [x] CORS configurável em `src/api.py` via `CORS_ORIGINS` (`config/settings.py` e `.env.example`) + teste `test_cors_allows_configured_origin` (`tests/test_m04.py` — 18 passed).
 - [x] Setup do projeto `frontend/` com React + Vite + TypeScript + Tailwind CSS v4 e `frontend/.env.example` (`VITE_API_URL`).
-- [x] Cliente tipado (`frontend/src/api.ts`), chat multi-turno com `session_id` (`ChatPanel.tsx`), calculadoras de 1RM e carga (`CalculatorsPanel.tsx`) e layout principal (`App.tsx`).
-- [x] Build de produção validado (`npm run build` / `tsc -b && vite build`).
+- [x] Cliente tipado (`frontend/src/api.ts`), chat multi-turno com `session_id` e `textarea` com `Shift+Enter` (`ChatPanel.tsx`), calculadoras de 1RM (fórmulas capitalizadas) e carga (`CalculatorsPanel.tsx`), e layout **PowerCoach Pro** com tema SBD Azul Marinho/Branco/Vermelho (`App.tsx`).
+- [x] Build de produção validado (`npm run build` / `tsc -b && vite build`) e validado visualmente no navegador.
 
 ---
 
@@ -128,8 +128,8 @@ pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.p
 ---
 
 ## 6. O Que Falta / Próximos Passos Opcionais
-Todos os módulos planejados (01 a 05) estão implementados. O que falta ou fica como evolução opcional:
-1. **Teste visual end-to-end no navegador:** subir backend (`uvicorn src.api:app --reload`) + frontend (`cd frontend; npm run dev`) com `CORS_ORIGINS=http://localhost:5173` no `.env` e validar o fluxo completo na UI.
+Todos os módulos planejados (01 a 05) estão concluídos e validados. O que falta ou fica como evolução opcional:
+1. **Commit/push das últimas alterações de UI/docs e encerrar servidores locais** (quando finalizar os testes no navegador).
 2. **Testes automatizados no frontend (opcional):** adicionar testes de componente (ex.: Vitest + React Testing Library) e `docs/m05_frontend.md` se desejar.
 3. **Build em container (opcional):** validar `docker build` / `docker run` caso vá publicar a API em container.
 4. **Persistência de sessões (opcional):** trocar `_SESSION_STORE` em memória por SQLite/Redis caso precise manter histórico entre reinicializações da API.

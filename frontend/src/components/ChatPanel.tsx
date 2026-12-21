@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useState } from 'react';
 import { askCoach } from '../api';
 
 interface Message {
@@ -45,6 +45,13 @@ export function ChatPanel() {
     }
   }
 
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
+  }
+
   function handleResetSession() {
     setSessionId(createSessionId());
     setMessages([]);
@@ -52,16 +59,16 @@ export function ChatPanel() {
   }
 
   return (
-    <section className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 h-[640px]">
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+    <section className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm p-4 h-[640px]">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
         <div>
-          <h2 className="text-base font-semibold text-zinc-100">Chat com o Coach</h2>
-          <p className="text-xs text-zinc-400">Sessão: {sessionId}</p>
+          <h2 className="text-base font-semibold text-[#101E38]">Fale com o treinador</h2>
+          <p className="text-xs text-slate-500">Sessão: {sessionId}</p>
         </div>
         <button
           type="button"
           onClick={handleResetSession}
-          className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-[#101E38] hover:bg-slate-50 transition"
         >
           Nova sessão
         </button>
@@ -69,8 +76,8 @@ export function ChatPanel() {
 
       <div className="flex-1 overflow-y-auto space-y-3 pr-1">
         {messages.length === 0 && (
-          <div className="rounded-lg border border-dashed border-zinc-800 p-4 text-sm text-zinc-400">
-            Pergunte sobre agachamento, supino, levantamento terra, peaking ou peça cálculos de 1RM e carga.
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+            O que você quer melhorar ou saber sobre seu treino?
           </div>
         )}
 
@@ -82,8 +89,8 @@ export function ChatPanel() {
             <div
               className={`max-w-[85%] rounded-xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
                 msg.role === 'user'
-                  ? 'bg-amber-500 text-zinc-950 font-medium'
-                  : 'bg-zinc-800 text-zinc-100'
+                  ? 'bg-[#101E38] text-white font-medium'
+                  : 'bg-slate-100 border border-slate-200 text-slate-800'
               }`}
             >
               {msg.content}
@@ -93,7 +100,7 @@ export function ChatPanel() {
                 {msg.toolsUsed.map((tool, tIdx) => (
                   <span
                     key={tIdx}
-                    className="rounded bg-zinc-800/90 border border-zinc-700 px-2 py-0.5 text-[11px] text-amber-400"
+                    className="rounded bg-white border border-[#DC2626]/40 px-2 py-0.5 text-[11px] font-medium text-[#101E38]"
                   >
                     {tool}
                   </span>
@@ -104,28 +111,31 @@ export function ChatPanel() {
         ))}
 
         {loading && (
-          <div className="text-xs text-zinc-400 animate-pulse">Consultando coach e base documental...</div>
+          <div className="text-xs text-[#101E38] animate-pulse">
+            Consultando treinador e base documental...
+          </div>
         )}
       </div>
 
       {error && (
-        <div className="mt-2 rounded-lg border border-red-800 bg-red-950/60 px-3 py-2 text-xs text-red-300">
+        <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-3 flex gap-2">
-        <input
-          type="text"
+      <form onSubmit={handleSubmit} className="mt-3 flex items-end gap-2">
+        <textarea
+          rows={3}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Ex.: Fiz 160 kg x 5 no supino, qual carga usar a 85%?"
-          className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none"
+          onKeyDown={handleKeyDown}
+          placeholder="Pergunte sobre treino, técnica ou cargas... (Shift+Enter para quebrar linha)"
+          className="flex-1 resize-y min-h-[76px] max-h-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading || !prompt.trim()}
-          className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-50 transition"
+          className="h-10 rounded-lg bg-[#101E38] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1A2F57] disabled:opacity-50 transition"
         >
           Enviar
         </button>

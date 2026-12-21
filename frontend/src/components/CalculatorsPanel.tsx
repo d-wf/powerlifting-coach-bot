@@ -43,11 +43,11 @@ export function CalculatorsPanel() {
     <aside className="space-y-4">
       <form
         onSubmit={handleCalc1RM}
-        className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 space-y-3"
       >
-        <h2 className="text-base font-semibold text-zinc-100">Calculadora de 1RM</h2>
+        <h2 className="text-base font-semibold text-[#101E38]">Calculadora de 1RM</h2>
         <div className="grid grid-cols-2 gap-2">
-          <label className="text-xs text-zinc-400">
+          <label className="text-xs text-slate-600">
             Carga (kg)
             <input
               type="number"
@@ -55,38 +55,39 @@ export function CalculatorsPanel() {
               min="1"
               value={weightKg}
               onChange={(e) => setWeightKg(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
             />
           </label>
-          <label className="text-xs text-zinc-400">
+          <label className="text-xs text-slate-600">
             Repetições
             <input
               type="number"
               min="1"
               value={reps}
               onChange={(e) => setReps(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
             />
           </label>
         </div>
         <button
           type="submit"
-          className="w-full rounded-lg bg-zinc-800 hover:bg-zinc-700 py-2 text-sm font-medium text-zinc-100 transition"
+          className="w-full rounded-lg bg-[#101E38] hover:bg-[#1A2F57] py-2 text-sm font-semibold text-white transition"
         >
           Calcular 1RM
         </button>
 
-        {oneRmError && <p className="text-xs text-red-400">{oneRmError}</p>}
+        {oneRmError && <p className="text-xs text-red-600">{oneRmError}</p>}
 
         {oneRmResult && (
-          <div className="rounded-lg bg-zinc-950 border border-zinc-800 p-3 space-y-1.5">
-            <p className="text-sm font-semibold text-amber-400">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+            <p className="text-sm font-semibold text-[#101E38]">
               Média estimada: {oneRmResult.average_1rm_kg} kg
             </p>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-zinc-400">
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-slate-600">
               {Object.entries(oneRmResult.formulas).map(([name, val]) => (
                 <span key={name}>
-                  {name}: <strong className="text-zinc-200">{val} kg</strong>
+                  <span className="capitalize">{name}</span>:{' '}
+                  <strong className="text-[#101E38]">{val} kg</strong>
                 </span>
               ))}
             </div>
@@ -96,11 +97,11 @@ export function CalculatorsPanel() {
 
       <form
         onSubmit={handleCalcWorking}
-        className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 space-y-3"
       >
-        <h2 className="text-base font-semibold text-zinc-100">Carga por % de 1RM</h2>
+        <h2 className="text-base font-semibold text-[#101E38]">Carga por % de 1RM</h2>
         <div className="grid grid-cols-2 gap-2">
-          <label className="text-xs text-zinc-400">
+          <label className="text-xs text-slate-600">
             1RM (kg)
             <input
               type="number"
@@ -108,10 +109,10 @@ export function CalculatorsPanel() {
               min="1"
               value={refOneRm}
               onChange={(e) => setRefOneRm(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
             />
           </label>
-          <label className="text-xs text-zinc-400">
+          <label className="text-xs text-slate-600">
             Intensidade (%)
             <input
               type="number"
@@ -120,25 +121,25 @@ export function CalculatorsPanel() {
               max="100"
               value={intensityPct}
               onChange={(e) => setIntensityPct(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
             />
           </label>
         </div>
         <button
           type="submit"
-          className="w-full rounded-lg bg-zinc-800 hover:bg-zinc-700 py-2 text-sm font-medium text-zinc-100 transition"
+          className="w-full rounded-lg bg-[#101E38] hover:bg-[#1A2F57] py-2 text-sm font-semibold text-white transition"
         >
           Calcular Carga
         </button>
 
-        {workingError && <p className="text-xs text-red-400">{workingError}</p>}
+        {workingError && <p className="text-xs text-red-600">{workingError}</p>}
 
         {workingResult && (
-          <div className="rounded-lg bg-zinc-950 border border-zinc-800 p-3">
-            <p className="text-sm font-semibold text-amber-400">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <p className="text-sm font-semibold text-[#101E38]">
               Carga alvo: {workingResult.target_weight_kg} kg
             </p>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-600">
               {workingResult.intensity_pct}% de {workingResult.one_rm_kg} kg
             </p>
           </div>

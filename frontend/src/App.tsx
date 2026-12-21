@@ -13,25 +13,28 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 bg-zinc-950/90">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-100">
-              Powerlifting Coach Bot
-            </h1>
-            <p className="text-xs text-zinc-400">
-              Agachamento, Supino e Levantamento Terra com RAG + Tool Calling
-            </p>
+    <div className="min-h-screen bg-zinc-200 text-slate-900">
+      <header className="border-b-2 border-[#DC2626] bg-[#101E38]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
+          <div className="flex items-center gap-3.5">
+            <span className="h-9 w-1.5 rounded-full bg-white" />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                PowerCoach Pro
+              </h1>
+              <p className="text-sm text-slate-300">
+                Assistente inteligente para treino de força, periodização e cálculo de cargas
+              </p>
+            </div>
           </div>
 
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
               apiOnline === true
-                ? 'border-emerald-800 bg-emerald-950/60 text-emerald-300'
+                ? 'border-emerald-400/40 bg-emerald-950/60 text-emerald-300'
                 : apiOnline === false
-                  ? 'border-red-800 bg-red-950/60 text-red-300'
-                  : 'border-zinc-700 bg-zinc-900 text-zinc-400'
+                  ? 'border-red-400/50 bg-red-950/60 text-red-200'
+                  : 'border-white/25 bg-[#091224] text-slate-300'
             }`}
           >
             <span
@@ -40,7 +43,7 @@ export function App() {
                   ? 'bg-emerald-400'
                   : apiOnline === false
                     ? 'bg-red-400'
-                    : 'bg-zinc-500'
+                    : 'bg-slate-400'
               }`}
             />
             {apiOnline === true
