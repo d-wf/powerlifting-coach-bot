@@ -130,10 +130,35 @@ pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.p
 
 ---
 
-## 6. O Que Falta / Próximos Passos Opcionais
-Todos os módulos planejados (01 a 05), incluindo Redis, testes automatizados de backend/frontend e Docker Compose, estão concluídos e validados. Fica apenas:
-1. **Encerrar servidores locais de desenvolvimento** (`uvicorn` e `vite`) quando finalizar os testes no navegador.
-2. **Subir via `docker compose up --build`** caso queira rodar a stack containerizada (Redis + API + Nginx).
+## 6. Planejamento Futuro — Melhorias Técnicas & Funcionalidades de Produto
+
+Todos os módulos planejados (01 a 05), incluindo Redis, testes automatizados de backend/frontend e Docker Compose, estão concluídos e validados. Abaixo ficam os dois backlogs priorizados para evolução:
+
+### 6.1. Melhorias Técnicas de AI Engineering (por prioridade)
+1. **CI/CD com GitHub Actions (`.github/workflows/ci.yml`):** rodar automaticamente `pytest`, `npm test`, `npm run build` e `docker compose config` a cada push/PR.
+2. **Streaming de Respostas (SSE):** enviar tokens em tempo real no `/ask` e renderizar progressivamente no `ChatPanel.tsx`.
+3. **RAG Avançado (Busca Híbrida + Reranking):** combinar busca vetorial (Chroma) + busca lexical (BM25) com reranking dos trechos antes do LLM.
+4. **Tracing / Observabilidade de LLM (Langfuse ou OpenTelemetry):** painel visual com tokens gastos, custo estimado por chamada e latência por etapa/tool.
+5. **Guardrails de Entrada/Saída:** validação contra *prompt injection* e garantia de resposta dentro do domínio de treino/powerlifting.
+6. **Orquestração com LangGraph (opcional para portfólio):** migrar/expor fluxo com grafo de estados e *checkpoints* caso queira destacar o framework.
+
+### 6.2. Ideias de Funcionalidades de Produto (para sair do genérico)
+1. **Wizard Inicial do Atleta (Onboarding para Periodização):**
+   Coletar e persistir (Redis/perfil) os 10 dados essenciais do lifter antes ou junto do chat:
+   1. Idade
+   2. Peso corporal (e classe de peso, opcional)
+   3. Nível de experiência no powerlifting (iniciante, intermediário, avançado)
+   4. Histórico de lesões ou limitações físicas
+   5. 1RM atual de Agachamento, Supino e Levantamento Terra (SBD)
+   6. Frequência semanal disponível para treino (dias/semana)
+   7. Objetivos específicos (força máxima, hipertrofia, preparação para competição, etc.)
+   8. Tempo disponível até a próxima competição (se aplicável)
+   9. Recuperação e capacidade de adaptação ao treino (sono, estresse, tolerância a volume)
+   10. Equipamentos disponíveis e restrições médicas
+2. **Injeção Automática do Perfil no Treinador:** enviar o perfil do wizard como contexto estruturado em todas as chamadas ao `/ask`, evitando que o usuário tenha que repetir seus 1RMs, lesões e rotina a cada pergunta.
+3. **Gerador de Periodização Estruturada (Tabela/Exportável):** endpoint dedicado (`/program/generate`) usando *Structured Outputs* + RAG para gerar mesociclos reais (blocos de hipertrofia, força e *peaking*) com séries, reps, % de 1RM e RPE calculados com base nos 1RMs do atleta, exibidos em tabela visual no frontend (com opção de exportar CSV/Markdown).
+4. **Calculadora de RPE / Back-off Sets & Estimativa de Openers:** complementar as calculadoras atuais com tabela RPE x %1RM e sugestão de tentativas (1ª, 2ª e 3ª pedidas) para campeonato.
+5. **Check-in Semanal e Ajuste Dinâmico de Carga:** registro rápido de feedback pós-semana (fadiga, dor articular, reps cumpridas vs. planejadas) para o treinador ajustar volume/intensidade da semana seguinte.
 
 ---
 
