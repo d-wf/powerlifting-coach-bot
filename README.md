@@ -14,6 +14,7 @@ Assistente especializado em **powerlifting** (agachamento, supino e levantamento
 - **Módulo 01 — LLM Core:** setup seguro (`.env`), cliente resiliente, parâmetros/tokens, prompt engineering estruturado, _structured outputs_, memória de curto prazo na CLI e testes (`tests/test_m01.py`).
 - **Módulo 02 — RAG Pipeline:** ingestão de PDFs com metadados (`src/rag_ingest.py`), _chunking_ (`src/rag_chunking.py`), indexação vetorial no Chroma (`src/rag_index.py`), _retriever_ (`src/rag_retriever.py`), coach com citações (`src/rag_coach.py`), documentação (`docs/m02_rag.md`) e testes (`tests/test_m02.py`).
 - **Módulo 03 — Agentes, Ferramentas e Avaliação:** ferramentas determinísticas (`src/coach_tools.py`), loop de _tool calling_ (`src/coach_agent.py`), migração para embeddings semânticos `text-embedding-3-small` via Azure Foundry, avaliação RAG (`src/rag_eval.py` — 4/4, 100% de aderência de citação em `data/eval_m03_rag.json`), documentação (`docs/m03_agents_eval.md`) e testes (`tests/test_m03.py`).
+- **Módulo 04 — API, Interface e Operação:** API FastAPI + Swagger (`src/api.py` com `/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`), histórico de conversa por `session_id`/`history`, logs estruturados em JSON, `Dockerfile`/`.dockerignore`, documentação (`docs/m04_api.md`) e testes (`tests/test_m04.py`).
 
 ## Configuração (.env)
 
@@ -37,8 +38,11 @@ python -m src.rag_retriever
 Executar o agente com tool calling:
 python -m src.coach_agent
 
+Executar a API FastAPI (Swagger em http://127.0.0.1:8000/docs):
+uvicorn src.api:app --reload
+
 Rodar avaliação RAG (gera data/eval_m03_rag.json):
 python -m src.rag_eval
 
 Rodar testes automatizados:
-pytest -q tests\test_m02.py tests\test_m03.py
+pytest -q tests\test_m02.py tests\test_m03.py tests\test_m04.py
