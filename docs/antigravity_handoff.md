@@ -54,6 +54,7 @@ LLM_MAX_RETRIES=3
 - `src/rag_eval.py` — Script de avaliação objetiva do RAG (`DEFAULT_EVAL_CASES`), gera relatório em `data/eval_m03_rag.json`.
 - `tests/test_m01.py`, `tests/test_m02.py`, `tests/test_m03.py`, `tests/test_m04.py` — Suíte de testes unitários e de endpoints com `pytest`.
 - `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md` — Documentações dos módulos concluídos.
+- `docs/postman_collection.json` — Coleção Postman com exemplos para todos os endpoints da API.
 - `Dockerfile` e `.dockerignore` — Empacotamento da API FastAPI.
 - `README.md` — Documentação principal atualizada até o Módulo 04.
 
@@ -91,7 +92,7 @@ LLM_MAX_RETRIES=3
 - [x] Histórico de conversa no agente por `session_id` em memória (`_SESSION_STORE`) e `history` explícito (`src/coach_agent.py` e `src/api.py`).
 - [x] Observabilidade: logs estruturados em JSON (latência, ferramentas acionadas, status HTTP e erros).
 - [x] Empacotamento: `Dockerfile` e `.dockerignore` (ignorando `.env`, `data/raw/` e `.venv/`).
-- [x] Checkpoint: `tests/test_m04.py` (17 passed no conjunto `test_m01`–`test_m04`), `docs/m04_api.md` e atualização do `README.md`.
+- [x] Checkpoint: `tests/test_m04.py` (17 passed no conjunto `test_m01`–`test_m04`), `docs/m04_api.md`, `docs/postman_collection.json`, teste de fumaça ao vivo na API e atualização do `README.md`.
 
 ---
 
@@ -119,8 +120,8 @@ pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.p
 ---
 
 ## 6. O Que Falta / Próximos Passos Opcionais
-Todos os módulos planejados (01 a 04) estão concluídos. Como evoluções opcionais para o projeto:
-1. **Teste de fumaça em execução real:** subir `uvicorn src.api:app --reload` e validar `/ask` com chamada real ao Azure OpenAI, além de testar `docker build` / `docker run` caso vá usar container.
+Todos os módulos planejados (01 a 04) estão concluídos e validados (incluindo teste de fumaça ao vivo via FastAPI/Swagger). Como evoluções opcionais para o projeto:
+1. **Build em container (opcional):** validar `docker build` / `docker run` caso vá publicar a API em container.
 2. **Interface Web / Frontend (opcional):** conectar um frontend simples (ex.: Streamlit, Gradio ou web app) consumindo `POST /ask`, `POST /calc/1rm` e `POST /calc/working-weight`.
 3. **Persistência de sessões (opcional):** trocar `_SESSION_STORE` em memória por SQLite/Redis caso precise manter histórico entre reinicializações da API.
 

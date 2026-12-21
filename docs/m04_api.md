@@ -26,3 +26,5 @@ docker run --rm -p 8000:8000 --env-file .env powerlifting-coach-bot
 
 ## Checkpoint e Validação
 - Suíte de testes automatizados em `tests/test_m04.py` utilizando `TestClient` do FastAPI.
+- Coleção Postman pronta para importação em `docs/postman_collection.json`.
+- Teste de fumaça ao vivo validado em `/health`, `/calc/1rm`, `/calc/working-weight` e `/ask` contra o Azure OpenAI.

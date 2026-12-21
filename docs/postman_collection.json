@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "a7b8c9d0-4e5f-4a1b-9c2d-000000000001",
+    "name": "Powerlifting Coach Bot API",
+    "description": "Coleção Postman para testar os endpoints do Powerlifting Coach Bot (Módulo 04).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Calcular 1RM",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weight_kg\": 160,\n  \"reps\": 5\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/calc/1rm",
+          "host": ["{{base_url}}"],
+          "path": ["calc", "1rm"]
+        }
+      }
+    },
+    {
+      "name": "Calcular Carga de Trabalho (% 1RM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"one_rm_kg\": 200,\n  \"intensity_pct\": 85\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/calc/working-weight",
+          "host": ["{{base_url}}"],
+          "path": ["calc", "working-weight"]
+        }
+      }
+    },
+    {
+      "name": "Ask Coach - Turno 1 (com session_id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Fiz 160 kg para 5 reps no supino. Qual meu 1RM estimado e qual carga devo usar a 85%?\",\n  \"max_steps\": 5,\n  \"session_id\": \"atleta-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/ask",
+          "host": ["{{base_url}}"],
+          "path": ["ask"]
+        }
+      }
+    },
+    {
+      "name": "Ask Coach - Turno 2 (continua session_id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"E se eu quiser fazer um peaking para esse supino, o que os documentos recomendam?\",\n  \"max_steps\": 5,\n  \"session_id\": \"atleta-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/ask",
+          "host": ["{{base_url}}"],
+          "path": ["ask"]
+        }
+      }
+    },
+    {
+      "name": "Ask Coach - Com history explícito",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Qual carga seria 80% desse valor?\",\n  \"max_steps\": 5,\n  \"history\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Meu 1RM no agachamento é 220 kg.\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Ótimo, 220 kg de 1RM no agachamento registrados.\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/ask",
+          "host": ["{{base_url}}"],
+          "path": ["ask"]
+        }
+      }
+    }
+  ]
+}
