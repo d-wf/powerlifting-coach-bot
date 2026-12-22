@@ -109,8 +109,12 @@ export function ProfileWizardModal({
     });
   }
 
-  function limitFourDigits(raw: string): string {
-    return raw.replace(/[^0-9.]/g, '').slice(0, 4);
+  function limitOneRmInput(raw: string): string {
+    const normalized = raw.replace(',', '.').replace(/[^0-9.]/g, '');
+    const [intPart = '', ...decParts] = normalized.split('.');
+    const clampedInt = intPart.slice(0, 4);
+    if (decParts.length === 0) return clampedInt;
+    return `${clampedInt}.${decParts.join('').slice(0, 1)}`;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -317,12 +321,13 @@ export function ProfileWizardModal({
                   Agachamento
                   <input
                     type="number"
+                    step="0.5"
                     min={1}
                     max={9999}
                     required
                     value={form.squat_1rm_kg}
                     onChange={(e) =>
-                      setForm({ ...form, squat_1rm_kg: limitFourDigits(e.target.value) })
+                      setForm({ ...form, squat_1rm_kg: limitOneRmInput(e.target.value) })
                     }
                     placeholder="kg"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
@@ -333,12 +338,13 @@ export function ProfileWizardModal({
                   Supino
                   <input
                     type="number"
+                    step="0.5"
                     min={1}
                     max={9999}
                     required
                     value={form.bench_1rm_kg}
                     onChange={(e) =>
-                      setForm({ ...form, bench_1rm_kg: limitFourDigits(e.target.value) })
+                      setForm({ ...form, bench_1rm_kg: limitOneRmInput(e.target.value) })
                     }
                     placeholder="kg"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
@@ -349,12 +355,13 @@ export function ProfileWizardModal({
                   Terra
                   <input
                     type="number"
+                    step="0.5"
                     min={1}
                     max={9999}
                     required
                     value={form.deadlift_1rm_kg}
                     onChange={(e) =>
-                      setForm({ ...form, deadlift_1rm_kg: limitFourDigits(e.target.value) })
+                      setForm({ ...form, deadlift_1rm_kg: limitOneRmInput(e.target.value) })
                     }
                     placeholder="kg"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
