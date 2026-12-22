@@ -7,13 +7,13 @@ import {
 } from '../api';
 
 export function CalculatorsPanel() {
-  const [weightKg, setWeightKg] = useState('160');
-  const [reps, setReps] = useState('5');
+  const [weightKg, setWeightKg] = useState('');
+  const [reps, setReps] = useState('');
   const [oneRmResult, setOneRmResult] = useState<OneRMResponse | null>(null);
   const [oneRmError, setOneRmError] = useState<string | null>(null);
 
-  const [refOneRm, setRefOneRm] = useState('200');
-  const [intensityPct, setIntensityPct] = useState('85');
+  const [refOneRm, setRefOneRm] = useState('');
+  const [intensityPct, setIntensityPct] = useState('');
   const [workingResult, setWorkingResult] = useState<WorkingWeightResponse | null>(null);
   const [workingError, setWorkingError] = useState<string | null>(null);
 
@@ -55,7 +55,9 @@ export function CalculatorsPanel() {
               min="1"
               value={weightKg}
               onChange={(e) => setWeightKg(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              placeholder="Ex.: 160"
+              required
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
             />
           </label>
           <label className="text-xs text-slate-600">
@@ -65,7 +67,9 @@ export function CalculatorsPanel() {
               min="1"
               value={reps}
               onChange={(e) => setReps(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              placeholder="Ex.: 5"
+              required
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
             />
           </label>
         </div>
@@ -109,7 +113,9 @@ export function CalculatorsPanel() {
               min="1"
               value={refOneRm}
               onChange={(e) => setRefOneRm(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              placeholder="Ex.: 200"
+              required
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
             />
           </label>
           <label className="text-xs text-slate-600">
@@ -121,7 +127,9 @@ export function CalculatorsPanel() {
               max="100"
               value={intensityPct}
               onChange={(e) => setIntensityPct(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              placeholder="Ex.: 85"
+              required
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
             />
           </label>
         </div>

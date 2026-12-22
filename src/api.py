@@ -9,7 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from config.settings import settings
-from src.coach_agent import run_coach_agent
+from src.coach_agent import (
+    add_weekly_feedback,
+    check_and_consume_rate_limit,
+    get_athlete_profile,
+    get_weekly_feedbacks,
+    run_coach_agent,
+    save_athlete_profile,
+)
 from src.coach_tools import estimate_1rm, working_weight_from_1rm
 
 logger = logging.getLogger("powerlifting_coach.api")
@@ -68,6 +75,9 @@ class AskResponse(BaseModel):
     answer: str
     tools_used: list[str]
     session_id: str | None = None
+    questions_used: int | None = None
+    questions_limit: int | None = None
+    session_closed: bool = False
 
 
 class OneRMRequest(BaseModel):
@@ -91,6 +101,51 @@ class WorkingWeightResponse(BaseModel):
     one_rm_kg: float
     intensity_pct: float
     target_weight_kg: float
+
+
+class AthleteProfile(BaseModel):
+    name: str = Field(..., min_length=1, description="Nome do atleta.")
+    sex: Literal["masculino", "feminino"] = Field(..., description="Sexo biológico do atleta.")
+    age: int = Field(..., ge=12, le=100, description="Idade do atleta em anos.")
+    height_cm: float = Field(..., ge=100, le=250, description="Altura do atleta em cm.")
+    bodyweight_kg: float = Field(..., gt=20, le=300, description="Peso corporal em kg.")
+    training_experience: Literal["menos_1_ano", "1_a_3_anos", "3_a_6_anos", "mais_6_anos"] = Field(
+        ..., description="Tempo de treino no powerlifting/força."
+    )
+    squat_1rm_kg: float = Field(..., gt=0, le=9999, description="1RM atual do agachamento em kg.")
+    bench_1rm_kg: float = Field(..., gt=0, le=9999, description="1RM atual do supino em kg.")
+    deadlift_1rm_kg: float = Field(..., gt=0, le=9999, description="1RM atual do levantamento terra em kg.")
+    goals: list[str] = Field(..., min_length=1, description="Objetivos específicos selecionados.")
+    competition_date: str | None = Field(
+        default=None, description="Data da próxima competição no formato YYYY-MM-DD (opcional)."
+    )
+    training_days: list[str] = Field(..., min_length=1, description="Dias da semana selecionados para treino.")
+    sleep_hours: float = Field(..., ge=3, le=14, description="Média de horas de sono por noite.")
+    recovery_capacity: Literal["baixa", "moderada", "alta"] = Field(
+        ..., description="Capacidade de recuperação e adaptação ao treino."
+    )
+    injury_history: str = Field(default="", description="Histórico de lesões ou limitações físicas.")
+    equipment_and_restrictions: str = Field(
+        default="", description="Equipamentos disponíveis e restrições médicas."
+    )
+
+
+class ProfileResponse(BaseModel):
+    session_id: str
+    profile: AthleteProfile | None = None
+
+
+class WeeklyFeedback(BaseModel):
+    week_label: str = Field(..., min_length=1, description="Identificação da semana/bloco (ex.: Bloco 1 - Semanas 1-4).")
+    fatigue_level: Literal["baixa", "moderada", "alta"] = Field(..., description="Nível de fadiga percebida.")
+    completed_as_planned: bool = Field(..., description="Se conseguiu cumprir séries e cargas planejadas.")
+    joint_pain: str = Field(default="", description="Dores articulares ou desconfortos observados.")
+    notes: str = Field(default="", description="Observações adicionais do atleta.")
+
+
+class FeedbackListResponse(BaseModel):
+    session_id: str
+    feedbacks: list[WeeklyFeedback]
 
 
 @app.middleware("http")
@@ -128,10 +183,63 @@ def health() -> HealthResponse:
     return HealthResponse(status="ok")
 
 
+@app.get("/profile/{session_id}", response_model=ProfileResponse, tags=["Perfil"])
+def read_profile(session_id: str) -> ProfileResponse:
+    """Retorna o perfil do atleta salvo para a sessão informada."""
+    stored = get_athlete_profile(session_id)
+    return ProfileResponse(
+        session_id=session_id,
+        profile=AthleteProfile(**stored) if stored else None,
+    )
+
+
+@app.put("/profile/{session_id}", response_model=ProfileResponse, tags=["Perfil"])
+def upsert_profile(session_id: str, payload: AthleteProfile) -> ProfileResponse:
+    """Salva ou atualiza os 10 dados essenciais do perfil do atleta na sessão."""
+    saved = save_athlete_profile(session_id, payload.model_dump())
+    return ProfileResponse(
+        session_id=session_id,
+        profile=AthleteProfile(**saved),
+    )
+
+
+@app.get("/feedback/{session_id}", response_model=FeedbackListResponse, tags=["Perfil"])
+def list_feedbacks(session_id: str) -> FeedbackListResponse:
+    """Lista os feedbacks semanais registrados para a sessão."""
+    items = get_weekly_feedbacks(session_id)
+    return FeedbackListResponse(
+        session_id=session_id,
+        feedbacks=[WeeklyFeedback(**item) for item in items],
+    )
+
+
+@app.post("/feedback/{session_id}", response_model=FeedbackListResponse, tags=["Perfil"])
+def create_feedback(session_id: str, payload: WeeklyFeedback) -> FeedbackListResponse:
+    """Registra o feedback semanal da planilha atual para liberar e calibrar as próximas semanas."""
+    items = add_weekly_feedback(session_id, payload.model_dump())
+    return FeedbackListResponse(
+        session_id=session_id,
+        feedbacks=[WeeklyFeedback(**item) for item in items],
+    )
+
+
 @app.post("/ask", response_model=AskResponse, tags=["Coach"])
 def ask_coach(payload: AskRequest) -> AskResponse:
     """Envia uma pergunta ao agente de powerlifting com tool calling e suporte a contexto."""
     start_time = time.perf_counter()
+    rate_key = payload.session_id or "global"
+    allowed, retry_after, used_count, max_questions = check_and_consume_rate_limit(rate_key)
+    if not allowed:
+        hours = retry_after // 3600
+        minutes = (retry_after % 3600) // 60
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Limite de perguntas desta sessão atingido ({used_count}/{max_questions}). "
+                f"Novas perguntas serão liberadas em {hours}h {minutes}min (após 24h)."
+            ),
+        )
+
     history_dicts = (
         [msg.model_dump() for msg in payload.history]
         if payload.history is not None
@@ -169,6 +277,9 @@ def ask_coach(payload: AskRequest) -> AskResponse:
         answer=result.get("answer", ""),
         tools_used=tools_used,
         session_id=result.get("session_id", payload.session_id),
+        questions_used=used_count,
+        questions_limit=max_questions,
+        session_closed=used_count >= max_questions,
     )
 
 

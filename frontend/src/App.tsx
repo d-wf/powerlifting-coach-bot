@@ -14,10 +14,14 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-zinc-200 text-slate-900">
-      <header className="border-b-2 border-[#DC2626] bg-[#101E38]">
+      <header className="border-b-2 border-white bg-[#101E38]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
-          <div className="flex items-center gap-3.5">
-            <span className="h-9 w-1.5 rounded-full bg-white" />
+          <div className="flex items-center gap-4">
+            <img
+              src="/logo.png"
+              alt="PowerCoach Pro"
+              className="h-20 w-20 sm:h-24 sm:w-24 rounded-xl object-contain border border-white/25 bg-[#091224] p-1"
+            />
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                 PowerCoach Pro

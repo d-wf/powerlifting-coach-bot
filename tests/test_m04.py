@@ -71,6 +71,9 @@ def test_ask_endpoint_success_and_error(monkeypatch):
         "answer": "Resposta para: Qual meu 1RM para 160 kg x 5?",
         "tools_used": ["estimate_1rm"],
         "session_id": "atleta-01",
+        "questions_used": 1,
+        "questions_limit": 10,
+        "session_closed": False,
     }
     assert captured_calls[0]["session_id"] == "atleta-01"
     assert len(captured_calls[0]["history"]) == 2

@@ -29,5 +29,8 @@ class Settings(BaseSettings):
     redis_url: str = ""
     redis_session_ttl_seconds: int = 86400
 
+    rate_limit_max_questions: int = 10
+    rate_limit_window_seconds: int = 86400
+
 
 settings = Settings()

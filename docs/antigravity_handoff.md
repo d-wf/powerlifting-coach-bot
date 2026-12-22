@@ -50,14 +50,14 @@ LLM_MAX_RETRIES=3
   - `working_weight_from_1rm(one_rm, percentage)` — Cálculo da carga de trabalho.
   - `search_training_docs(query, top_k, folder)` — Consulta ao índice ChromaDB.
 - `src/coach_agent.py` — Loop de *Tool Calling* (`run_coach_agent`) com `gpt-4.1-mini`, registro de ferramentas (`TOOL_DEFINITIONS` / `TOOL_REGISTRY`), histórico por `session_id`/`history` e logs estruturados.
-- `config/settings.py` — Configurações centralizadas via `.env` (`api_host`, `api_port`, `cors_origins` e parâmetros de LLM).
-- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`) com validação Pydantic, `CORSMiddleware` configurável e logs estruturados de latência/erros.
+- `config/settings.py` — Configurações centralizadas via `.env` (`api_host`, `api_port`, `cors_origins`, `redis_url`, `rate_limit_max_questions`, `rate_limit_window_seconds` e parâmetros de LLM).
+- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`, `/profile/{session_id}`, `/feedback/{session_id}`) com validação Pydantic, `CORSMiddleware` configurável, rate limit 24h e logs estruturados de latência/erros.
 - `src/rag_eval.py` — Script de avaliação objetiva do RAG (`DEFAULT_EVAL_CASES`), gera relatório em `data/eval_m03_rag.json`.
-- `tests/test_m01.py`, `tests/test_m02.py`, `tests/test_m03.py`, `tests/test_m04.py` — Suíte de testes unitários e de endpoints com `pytest`.
+- `tests/test_m01.py`..`tests/test_m05.py` — Suíte de testes unitários e de endpoints com `pytest` (23 testes).
 - `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md`, `docs/m05_frontend.md` — Documentações dos módulos concluídos.
 - `docs/postman_collection.json` — Coleção Postman com exemplos para todos os endpoints da API.
 - `Dockerfile`, `.dockerignore`, `frontend/Dockerfile`, `frontend/.dockerignore`, `docker-compose.yml` — Empacotamento e orquestração (Redis + API + Frontend).
-- `frontend/` — Frontend Web **PowerCoach Pro** em React + Vite + TypeScript + Tailwind CSS (`src/api.ts`, `ChatPanel.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `App.test.tsx`, `.env.example`) com testes Vitest.
+- `frontend/` — Frontend Web **PowerCoach Pro** em React + Vite + TypeScript + Tailwind CSS (`public/logo.png`, `src/api.ts`, `src/utils/pdfExport.ts`, `ChatPanel.tsx`, `ProfileWizardModal.tsx`, `FeedbackModal.tsx`, `CalculatorsPanel.tsx`, `App.tsx`, `App.test.tsx`, `.env.example`) com testes Vitest (5 testes).
 - `README.md` — Documentação principal atualizada até o Módulo 05.
 
 ---
@@ -104,6 +104,7 @@ LLM_MAX_RETRIES=3
 - [x] Persistência de sessões com **Redis** (`REDIS_URL`, `REDIS_SESSION_TTL_SECONDS`, fallback para memória) + teste unitário (`test_coach_agent_redis_session_persistence` — 19 passed no conjunto `test_m01`–`test_m04`).
 - [x] Testes automatizados do frontend com **Vitest + React Testing Library** (`frontend/src/App.test.tsx` — 3 passed).
 - [x] Orquestração Docker completa (`docker-compose.yml` com `redis`, `api` e `frontend/Dockerfile`), `docs/m05_frontend.md` e `docker compose config` validado.
+- [x] Wizard inline em 2 passos (`ProfileWizardModal.tsx` + `GET/PUT /profile/{session_id}`), exportação da planilha em PDF (`pdfExport.ts`), feedback semanal obrigatório antes das próximas semanas (`FeedbackModal.tsx` + `GET/POST /feedback/{session_id}`) e limite gradual de 10 perguntas/24h (`tests/test_m05.py` — 23 passed no backend, 5 passed no frontend).
 
 ---
 
@@ -125,7 +126,7 @@ uvicorn src.api:app --reload
 python -m src.rag_eval
 
 # Rodar testes automatizados
-pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.py
+pytest -q tests\test_m01.py tests\test_m02.py tests\test_m03.py tests\test_m04.py tests\test_m05.py
 ```
 
 ---
@@ -143,22 +144,11 @@ Todos os módulos planejados (01 a 05), incluindo Redis, testes automatizados de
 6. **Orquestração com LangGraph (opcional para portfólio):** migrar/expor fluxo com grafo de estados e *checkpoints* caso queira destacar o framework.
 
 ### 6.2. Ideias de Funcionalidades de Produto (para sair do genérico)
-1. **Wizard Inicial do Atleta (Onboarding para Periodização):**
-   Coletar e persistir (Redis/perfil) os 10 dados essenciais do lifter antes ou junto do chat:
-   1. Idade
-   2. Peso corporal (e classe de peso, opcional)
-   3. Nível de experiência no powerlifting (iniciante, intermediário, avançado)
-   4. Histórico de lesões ou limitações físicas
-   5. 1RM atual de Agachamento, Supino e Levantamento Terra (SBD)
-   6. Frequência semanal disponível para treino (dias/semana)
-   7. Objetivos específicos (força máxima, hipertrofia, preparação para competição, etc.)
-   8. Tempo disponível até a próxima competição (se aplicável)
-   9. Recuperação e capacidade de adaptação ao treino (sono, estresse, tolerância a volume)
-   10. Equipamentos disponíveis e restrições médicas
-2. **Injeção Automática do Perfil no Treinador:** enviar o perfil do wizard como contexto estruturado em todas as chamadas ao `/ask`, evitando que o usuário tenha que repetir seus 1RMs, lesões e rotina a cada pergunta.
-3. **Gerador de Periodização Estruturada (Tabela/Exportável):** endpoint dedicado (`/program/generate`) usando *Structured Outputs* + RAG para gerar mesociclos reais (blocos de hipertrofia, força e *peaking*) com séries, reps, % de 1RM e RPE calculados com base nos 1RMs do atleta, exibidos em tabela visual no frontend (com opção de exportar CSV/Markdown).
+1. **[CONCLUÍDO] Wizard Inicial do Atleta (Onboarding para Periodização):**
+   Wizard inline em 2 passos (`ProfileWizardModal.tsx` + `GET/PUT /profile/{session_id}`) coletando dados pessoais, tempo de treino, 1RMs, objetivos múltiplos, data de competição, dias de treino, sono, recuperação, lesões e equipamentos, com disparo automático e silencioso da planilha inicial.
+2. **[CONCLUÍDO] Injeção Automática do Perfil no Treinador:** `run_coach_agent` carrega o perfil e feedbacks salvos para o `session_id` e injeta automaticamente no contexto do sistema em `/ask` (validado em `tests/test_m05.py`).
+3. **[CONCLUÍDO PARCIALMENTE] Planilha + Exportação PDF + Check-in Semanal:** tabela Markdown renderizada como `<table>` HTML, download em PDF (`pdfExport.ts`), feedback semanal (`FeedbackModal.tsx` + `/feedback/{session_id}`) e trava exigindo feedback antes de gerar as próximas semanas.
 4. **Calculadora de RPE / Back-off Sets & Estimativa de Openers:** complementar as calculadoras atuais com tabela RPE x %1RM e sugestão de tentativas (1ª, 2ª e 3ª pedidas) para campeonato.
-5. **Check-in Semanal e Ajuste Dinâmico de Carga:** registro rápido de feedback pós-semana (fadiga, dor articular, reps cumpridas vs. planejadas) para o treinador ajustar volume/intensidade da semana seguinte.
 
 ---
 
