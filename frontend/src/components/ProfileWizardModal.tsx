@@ -166,7 +166,7 @@ export function ProfileWizardModal({
       }
       onClose?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao salvar perfil do atleta.');
+      setError(err instanceof Error ? err.message : 'Erro ao salvar perfil do aluno.');
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ export function ProfileWizardModal({
       <div className="flex items-center justify-between border-b-2 border-white bg-[#101E38] px-5 py-4 text-white">
         <div>
           <h3 id="wizard-title" className="text-base font-bold">
-            Perfil do Atleta — Passo {step} de 2
+            Perfil do Aluno — Passo {step} de 2
           </h3>
           <p className="text-xs text-slate-300">
             Dados usados pelo treinador para personalizar treinos, cargas e periodização

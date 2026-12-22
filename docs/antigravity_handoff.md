@@ -51,7 +51,7 @@ LLM_MAX_RETRIES=3
   - `search_training_docs(query, top_k, folder)` — Consulta ao índice ChromaDB.
 - `src/coach_agent.py` — Loop de *Tool Calling* (`run_coach_agent`) com `gpt-4.1-mini`, registro de ferramentas (`TOOL_DEFINITIONS` / `TOOL_REGISTRY`), histórico por `session_id`/`history` e logs estruturados.
 - `config/settings.py` — Configurações centralizadas via `.env` (`api_host`, `api_port`, `cors_origins`, `redis_url`, `rate_limit_max_questions`, `rate_limit_window_seconds` e parâmetros de LLM).
-- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`, `/profile/{session_id}`, `/feedback/{session_id}`) com validação Pydantic, `CORSMiddleware` configurável, rate limit 24h e logs estruturados de latência/erros.
+- `src/api.py` — API FastAPI + Swagger (`/health`, `/ask`, `/calc/1rm`, `/calc/working-weight`, `/profile/{session_id}`, `/feedback/{session_id}`) com validação Pydantic, `CORSMiddleware` configurável, rate limit 24h, logs estruturados e entrega do build `frontend/dist` em `/` e `/app`.
 - `src/rag_eval.py` — Script de avaliação objetiva do RAG (`DEFAULT_EVAL_CASES`), gera relatório em `data/eval_m03_rag.json`.
 - `tests/test_m01.py`..`tests/test_m05.py` — Suíte de testes unitários e de endpoints com `pytest` (23 testes).
 - `docs/m02_rag.md`, `docs/m03_agents_eval.md`, `docs/m04_api.md`, `docs/m05_frontend.md` — Documentações dos módulos concluídos.

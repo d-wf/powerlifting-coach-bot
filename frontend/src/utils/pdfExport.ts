@@ -65,7 +65,7 @@ export function exportPlanToPdf(content: string, profile: AthleteProfile | null)
 
   doc.setFontSize(9);
   const subtitle = profile
-    ? `Atleta: ${profile.name} | Agach: ${profile.squat_1rm_kg} kg | Sup: ${profile.bench_1rm_kg} kg | Terra: ${profile.deadlift_1rm_kg} kg | Dias: ${profile.training_days.join(', ')}`
+    ? `Aluno: ${profile.name} | Agach: ${profile.squat_1rm_kg} kg | Sup: ${profile.bench_1rm_kg} kg | Terra: ${profile.deadlift_1rm_kg} kg | Dias: ${profile.training_days.join(', ')}`
     : 'Planilha personalizada de Powerlifting';
   doc.text(subtitle, 14, 17);
 
@@ -100,7 +100,7 @@ export function exportPlanToPdf(content: string, profile: AthleteProfile | null)
     }
   }
 
-  const safeName = profile?.name ? profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'atleta';
+  const safeName = profile?.name ? profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'aluno';
   const blockMatch = content.match(/bloco\s*\d+/i)?.[0]?.toLowerCase().replace(/\s+/g, '-');
   const now = new Date();
   const stamp = [

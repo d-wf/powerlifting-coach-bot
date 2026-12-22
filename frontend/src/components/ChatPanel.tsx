@@ -17,7 +17,11 @@ interface Message {
 }
 
 function createSessionId(): string {
-  return `web-${crypto.randomUUID().slice(0, 8)}`;
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `web-${crypto.randomUUID().slice(0, 8)}`;
+  }
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `web-${rand}`;
 }
 
 function renderInlineBold(text: string) {
@@ -176,7 +180,7 @@ export function ChatPanel() {
       ? `Data da competição: ${saved.competition_date}.`
       : 'Sem data de competição definida.';
     const autoPrompt =
-      `Gere a periodização inicial personalizada para o atleta (${saved.name}, ${saved.sex}, ${saved.age} anos, ` +
+      `Gere a periodização inicial personalizada para o aluno (${saved.name}, ${saved.sex}, ${saved.age} anos, ` +
       `${saved.height_cm} cm, ${saved.bodyweight_kg} kg; 1RMs: Agachamento ${saved.squat_1rm_kg} kg, ` +
       `Supino ${saved.bench_1rm_kg} kg, Terra ${saved.deadlift_1rm_kg} kg; ` +
       `dias de treino: ${saved.training_days.join(', ')}; objetivos: ${saved.goals.join(', ')}; ${compInfo}). ` +

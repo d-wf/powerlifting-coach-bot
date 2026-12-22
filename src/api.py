@@ -2,10 +2,13 @@ import json
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from config.settings import settings
@@ -221,6 +224,27 @@ def create_feedback(session_id: str, payload: WeeklyFeedback) -> FeedbackListRes
         session_id=session_id,
         feedbacks=[WeeklyFeedback(**item) for item in items],
     )
+
+
+_FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    _ASSETS_DIR = _FRONTEND_DIST / "assets"
+    if _ASSETS_DIR.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/app", include_in_schema=False)
+    @app.get("/app/", include_in_schema=False)
+    def serve_frontend_index():
+        return FileResponse(str(_FRONTEND_DIST / "index.html"))
+
+    @app.get("/logo.png", include_in_schema=False)
+    def serve_frontend_logo():
+        return FileResponse(str(_FRONTEND_DIST / "logo.png"))
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def serve_frontend_favicon():
+        return FileResponse(str(_FRONTEND_DIST / "favicon.svg"))
 
 
 @app.post("/ask", response_model=AskResponse, tags=["Coach"])

@@ -10,14 +10,14 @@ describe('PowerCoach Pro Frontend', () => {
     vi.restoreAllMocks();
   });
 
-  it('renderiza o header PowerCoach Pro e status API Online', async () => {
+  it('renderiza o header PowerCoach Pro e status Active', async () => {
     vi.spyOn(api, 'checkHealth').mockResolvedValue({ status: 'ok' });
 
     render(<App />);
 
-    expect(screen.getByText('PowerCoach Pro')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'PowerCoach Pro' })).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText('API Online')).toBeInTheDocument();
+      expect(screen.getByText('Active')).toBeInTheDocument();
     });
   });
 
@@ -99,7 +99,7 @@ describe('PowerCoach Pro Frontend', () => {
     render(<ChatPanel />);
 
     await waitFor(() => {
-      expect(screen.getByText('Perfil do Atleta — Passo 1 de 2')).toBeInTheDocument();
+      expect(screen.getByText('Perfil do Aluno — Passo 1 de 2')).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByPlaceholderText('Seu nome'), { target: { value: 'Diogo' } });
@@ -116,7 +116,7 @@ describe('PowerCoach Pro Frontend', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Força máxima' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
-    expect(screen.getByText('Perfil do Atleta — Passo 2 de 2')).toBeInTheDocument();
+    expect(screen.getByText('Perfil do Aluno — Passo 2 de 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Seg' }));
     fireEvent.change(screen.getByLabelText(/11\. Horas de sono/i), { target: { value: '7.5' } });
