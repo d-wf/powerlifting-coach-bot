@@ -57,7 +57,7 @@ export function exportPlanToPdf(content: string, profile: AthleteProfile | null)
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  doc.setFillColor(16, 30, 56);
+  doc.setFillColor(27, 49, 89);
   doc.rect(0, 0, pageWidth, 22, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(15);
@@ -91,7 +91,7 @@ export function exportPlanToPdf(content: string, profile: AthleteProfile | null)
         head: [block.headers],
         body: block.rows.map((r) => block.headers.map((_, idx) => (r[idx] ?? '').replace(/\*\*/g, ''))),
         styles: { fontSize: 8.5, cellPadding: 2.5 },
-        headStyles: { fillColor: [16, 30, 56], textColor: [255, 255, 255] },
+        headStyles: { fillColor: [27, 49, 89], textColor: [255, 255, 255] },
         alternateRowStyles: { fillColor: [248, 250, 252] },
         margin: { left: 14, right: 14 },
       });

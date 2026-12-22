@@ -45,7 +45,7 @@ export function CalculatorsPanel() {
         onSubmit={handleCalc1RM}
         className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 space-y-3"
       >
-        <h2 className="text-base font-semibold text-[#101E38]">Calculadora de 1RM</h2>
+        <h2 className="text-base font-semibold text-[#1B3159]">Calculadora de 1RM</h2>
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs text-slate-600">
             Carga (kg)
@@ -57,7 +57,7 @@ export function CalculatorsPanel() {
               onChange={(e) => setWeightKg(e.target.value)}
               placeholder="Ex.: 160"
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
           <label className="text-xs text-slate-600">
@@ -69,13 +69,13 @@ export function CalculatorsPanel() {
               onChange={(e) => setReps(e.target.value)}
               placeholder="Ex.: 5"
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
         </div>
         <button
           type="submit"
-          className="w-full rounded-lg bg-[#101E38] hover:bg-[#1A2F57] py-2 text-sm font-semibold text-white transition"
+          className="w-full rounded-lg bg-[#1B3159] hover:bg-[#254275] py-2 text-sm font-semibold text-white transition"
         >
           Calcular 1RM
         </button>
@@ -84,14 +84,14 @@ export function CalculatorsPanel() {
 
         {oneRmResult && (
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-            <p className="text-sm font-semibold text-[#101E38]">
+            <p className="text-sm font-semibold text-[#1B3159]">
               Média estimada: {oneRmResult.average_1rm_kg} kg
             </p>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-slate-600">
               {Object.entries(oneRmResult.formulas).map(([name, val]) => (
                 <span key={name}>
                   <span className="capitalize">{name}</span>:{' '}
-                  <strong className="text-[#101E38]">{val} kg</strong>
+                  <strong className="text-[#1B3159]">{val} kg</strong>
                 </span>
               ))}
             </div>
@@ -103,7 +103,7 @@ export function CalculatorsPanel() {
         onSubmit={handleCalcWorking}
         className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 space-y-3"
       >
-        <h2 className="text-base font-semibold text-[#101E38]">Carga por % de 1RM</h2>
+        <h2 className="text-base font-semibold text-[#1B3159]">Carga por % de 1RM</h2>
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs text-slate-600">
             1RM (kg)
@@ -115,7 +115,7 @@ export function CalculatorsPanel() {
               onChange={(e) => setRefOneRm(e.target.value)}
               placeholder="Ex.: 200"
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
           <label className="text-xs text-slate-600">
@@ -129,13 +129,13 @@ export function CalculatorsPanel() {
               onChange={(e) => setIntensityPct(e.target.value)}
               placeholder="Ex.: 85"
               required
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
         </div>
         <button
           type="submit"
-          className="w-full rounded-lg bg-[#101E38] hover:bg-[#1A2F57] py-2 text-sm font-semibold text-white transition"
+          className="w-full rounded-lg bg-[#1B3159] hover:bg-[#254275] py-2 text-sm font-semibold text-white transition"
         >
           Calcular Carga
         </button>
@@ -144,7 +144,7 @@ export function CalculatorsPanel() {
 
         {workingResult && (
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <p className="text-sm font-semibold text-[#101E38]">
+            <p className="text-sm font-semibold text-[#1B3159]">
               Carga alvo: {workingResult.target_weight_kg} kg
             </p>
             <p className="text-xs text-slate-600">

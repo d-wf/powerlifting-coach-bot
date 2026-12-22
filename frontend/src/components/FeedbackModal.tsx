@@ -46,7 +46,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
       aria-labelledby="feedback-title"
     >
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between border-b-2 border-white bg-[#101E38] px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b-2 border-white bg-[#1B3159] px-5 py-4 text-white">
           <div>
             <h3 id="feedback-title" className="text-base font-bold">
               Feedback da Planilha
@@ -72,7 +72,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
               required
               value={weekLabel}
               onChange={(e) => setWeekLabel(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
 
@@ -82,7 +82,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
               <select
                 value={fatigueLevel}
                 onChange={(e) => setFatigueLevel(e.target.value as FatigueLevel)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
               >
                 <option value="baixa">Baixa</option>
                 <option value="moderada">Moderada</option>
@@ -95,7 +95,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
               <select
                 value={completedAsPlanned ? 'sim' : 'nao'}
                 onChange={(e) => setCompletedAsPlanned(e.target.value === 'sim')}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
               >
                 <option value="sim">Sim</option>
                 <option value="nao">Não</option>
@@ -110,7 +110,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
               value={jointPain}
               onChange={(e) => setJointPain(e.target.value)}
               placeholder="Ex.: Nenhuma ou leve desconforto no ombro"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
 
@@ -121,7 +121,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex.: Agachamento subiu fácil, supino no limite na semana 4"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
             />
           </label>
 
@@ -142,7 +142,7 @@ export function FeedbackModal({ sessionId, onClose, onSaved }: FeedbackModalProp
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#101E38] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1A2F57] disabled:opacity-50 transition"
+              className="rounded-lg bg-[#1B3159] px-4 py-2 text-xs font-semibold text-white hover:bg-[#254275] disabled:opacity-50 transition"
             >
               {saving ? 'Salvando...' : 'Salvar Feedback'}
             </button>

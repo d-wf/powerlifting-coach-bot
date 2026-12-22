@@ -180,7 +180,7 @@ export function ProfileWizardModal({
           : 'w-full max-w-xl rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden max-h-[90vh] flex flex-col'
       }
     >
-      <div className="flex items-center justify-between border-b-2 border-white bg-[#101E38] px-5 py-4 text-white">
+      <div className="flex items-center justify-between border-b-2 border-white bg-[#1B3159] px-5 py-4 text-white">
         <div>
           <h3 id="wizard-title" className="text-base font-bold">
             Perfil do Aluno — Passo {step} de 2
@@ -224,7 +224,7 @@ export function ProfileWizardModal({
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Seu nome"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                 />
               </label>
 
@@ -234,7 +234,7 @@ export function ProfileWizardModal({
                   required
                   value={form.sex}
                   onChange={(e) => setForm({ ...form, sex: e.target.value as BiologicalSex })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
                 >
                   <option value="" disabled>
                     Selecione...
@@ -254,7 +254,7 @@ export function ProfileWizardModal({
                   value={form.age}
                   onChange={(e) => setForm({ ...form, age: e.target.value })}
                   placeholder="Ex.: 28"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                 />
               </label>
 
@@ -268,7 +268,7 @@ export function ProfileWizardModal({
                   value={form.height_cm}
                   onChange={(e) => setForm({ ...form, height_cm: e.target.value })}
                   placeholder="Ex.: 175"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                 />
               </label>
 
@@ -283,7 +283,7 @@ export function ProfileWizardModal({
                   value={form.bodyweight_kg}
                   onChange={(e) => setForm({ ...form, bodyweight_kg: e.target.value })}
                   placeholder="Ex.: 83"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                 />
               </label>
 
@@ -295,7 +295,7 @@ export function ProfileWizardModal({
                   onChange={(e) =>
                     setForm({ ...form, training_experience: e.target.value as TrainingExperience })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
                 >
                   <option value="" disabled>
                     Selecione...
@@ -325,7 +325,7 @@ export function ProfileWizardModal({
                       setForm({ ...form, squat_1rm_kg: limitFourDigits(e.target.value) })
                     }
                     placeholder="kg"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                   />
                 </label>
 
@@ -341,7 +341,7 @@ export function ProfileWizardModal({
                       setForm({ ...form, bench_1rm_kg: limitFourDigits(e.target.value) })
                     }
                     placeholder="kg"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                   />
                 </label>
 
@@ -357,7 +357,7 @@ export function ProfileWizardModal({
                       setForm({ ...form, deadlift_1rm_kg: limitFourDigits(e.target.value) })
                     }
                     placeholder="kg"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                   />
                 </label>
               </div>
@@ -377,7 +377,7 @@ export function ProfileWizardModal({
                       onClick={() => toggleItem('goals', goal)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                         selected
-                          ? 'border-[#101E38] bg-[#101E38] text-white'
+                          ? 'border-[#1B3159] bg-[#1B3159] text-white'
                           : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -394,7 +394,7 @@ export function ProfileWizardModal({
                 type="date"
                 value={form.competition_date}
                 onChange={(e) => setForm({ ...form, competition_date: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
               />
             </label>
           </div>
@@ -416,7 +416,7 @@ export function ProfileWizardModal({
                       onClick={() => toggleItem('training_days', day)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                         selected
-                          ? 'border-[#101E38] bg-[#101E38] text-white'
+                          ? 'border-[#1B3159] bg-[#1B3159] text-white'
                           : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -439,7 +439,7 @@ export function ProfileWizardModal({
                   value={form.sleep_hours}
                   onChange={(e) => setForm({ ...form, sleep_hours: e.target.value })}
                   placeholder="Ex.: 7.5"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
                 />
               </label>
 
@@ -451,7 +451,7 @@ export function ProfileWizardModal({
                   onChange={(e) =>
                     setForm({ ...form, recovery_capacity: e.target.value as RecoveryCapacity })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#101E38] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1B3159] focus:outline-none"
                 >
                   <option value="" disabled>
                     Selecione...
@@ -470,7 +470,7 @@ export function ProfileWizardModal({
                 value={form.injury_history}
                 onChange={(e) => setForm({ ...form, injury_history: e.target.value })}
                 placeholder="Ex.: Tendinite no ombro direito, lombar sensível..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
               />
             </label>
 
@@ -483,7 +483,7 @@ export function ProfileWizardModal({
                   setForm({ ...form, equipment_and_restrictions: e.target.value })
                 }
                 placeholder="Ex.: Academia completa / home gym com rack e barra; sem restrições"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none"
               />
             </label>
           </div>
@@ -508,7 +508,7 @@ export function ProfileWizardModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-[#101E38] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1A2F57] disabled:opacity-50 transition"
+            className="rounded-lg bg-[#1B3159] px-4 py-2 text-xs font-semibold text-white hover:bg-[#254275] disabled:opacity-50 transition"
           >
             {step === 1 ? 'Próximo' : saving ? 'Salvando...' : 'Salvar Perfil'}
           </button>

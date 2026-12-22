@@ -51,7 +51,7 @@ function MessageContent({ content }: { content: string }) {
           <div key={bIdx} className="overflow-x-auto rounded-lg border border-slate-300 bg-white">
             <table className="min-w-full border-collapse text-xs text-slate-800">
               <thead>
-                <tr className="bg-[#101E38] text-white">
+                <tr className="bg-[#1B3159] text-white">
                   {block.headers.map((header, hIdx) => (
                     <th key={hIdx} className="px-2.5 py-2 text-left font-semibold whitespace-nowrap">
                       {header}
@@ -225,7 +225,7 @@ export function ChatPanel() {
     <section className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm p-4 h-[640px]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-3">
         <div>
-          <h2 className="text-base font-semibold text-[#101E38]">Fale com o treinador</h2>
+          <h2 className="text-base font-semibold text-[#1B3159]">Fale com o treinador</h2>
           <p className="text-xs text-slate-500">Sessão: {sessionId}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export function ChatPanel() {
             <button
               type="button"
               onClick={() => setFeedbackOpen(true)}
-              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-[#101E38] hover:bg-slate-100 transition"
+              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-[#1B3159] hover:bg-slate-100 transition"
             >
               Feedback ({feedbacks.length})
             </button>
@@ -241,14 +241,14 @@ export function ChatPanel() {
           <button
             type="button"
             onClick={() => setWizardOpen(true)}
-            className="rounded-lg bg-[#101E38] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1A2F57] transition"
+            className="rounded-lg bg-[#1B3159] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#254275] transition"
           >
             {profile ? 'Editar Perfil' : 'Configurar Perfil'}
           </button>
           <button
             type="button"
             onClick={handleResetSession}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-[#101E38] hover:bg-slate-50 transition"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-[#1B3159] hover:bg-slate-50 transition"
           >
             Nova sessão
           </button>
@@ -258,7 +258,7 @@ export function ChatPanel() {
       {profile ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
           <span>
-            <strong className="text-[#101E38]">{profile.name}:</strong> Agach {profile.squat_1rm_kg} kg • Sup{' '}
+            <strong className="text-[#1B3159]">{profile.name}:</strong> Agach {profile.squat_1rm_kg} kg • Sup{' '}
             {profile.bench_1rm_kg} kg • Terra {profile.deadlift_1rm_kg} kg • {profile.training_days.length}x/sem
           </span>
           <span className="text-slate-500">{profile.training_days.join(', ')}</span>
@@ -269,7 +269,7 @@ export function ChatPanel() {
           <button
             type="button"
             onClick={() => setWizardOpen(true)}
-            className="shrink-0 font-semibold text-[#101E38] underline"
+            className="shrink-0 font-semibold text-[#1B3159] underline"
           >
             Abrir Wizard
           </button>
@@ -291,7 +291,7 @@ export function ChatPanel() {
             <div
               className={`rounded-xl px-4 py-2.5 text-sm ${
                 msg.role === 'user'
-                  ? 'max-w-[85%] bg-[#101E38] text-white font-medium whitespace-pre-wrap'
+                  ? 'max-w-[85%] bg-[#1B3159] text-white font-medium whitespace-pre-wrap'
                   : 'max-w-[96%] bg-slate-100 border border-slate-200 text-slate-800'
               }`}
             >
@@ -300,13 +300,13 @@ export function ChatPanel() {
             {msg.role === 'assistant' && hasTable(msg.content) && (
               <div className="mt-2 max-w-[96%] space-y-2">
                 <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
-                  Agora é treinar forte! Volte aqui se tiver dúvidas ou ao finalizar todas as semanas deste bloco para passar seu feedback e ajustar as próximas fases. <strong className="text-[#101E38]">Bons treinos — força se constrói uma repetição por vez!</strong>
+                  Agora é treinar forte! Volte aqui se tiver dúvidas ou ao finalizar todas as semanas deste bloco para passar seu feedback e ajustar as próximas fases. <strong className="text-[#1B3159]">Bons treinos — força se constrói uma repetição por vez!</strong>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => exportPlanToPdf(msg.content, profile)}
-                    className="rounded-lg border border-[#101E38] bg-white px-2.5 py-1 text-xs font-semibold text-[#101E38] hover:bg-slate-100 transition"
+                    className="rounded-lg border border-[#1B3159] bg-white px-2.5 py-1 text-xs font-semibold text-[#1B3159] hover:bg-slate-100 transition"
                   >
                     Baixar PDF
                   </button>
@@ -318,7 +318,7 @@ export function ChatPanel() {
                 {msg.toolsUsed.map((tool, tIdx) => (
                   <span
                     key={tIdx}
-                    className="rounded bg-white border border-[#DC2626]/40 px-2 py-0.5 text-[11px] font-medium text-[#101E38]"
+                    className="rounded bg-white border border-[#DC2626]/40 px-2 py-0.5 text-[11px] font-medium text-[#1B3159]"
                   >
                     {tool}
                   </span>
@@ -329,7 +329,7 @@ export function ChatPanel() {
         ))}
 
         {loading && (
-          <div className="text-xs text-[#101E38] animate-pulse">
+          <div className="text-xs text-[#1B3159] animate-pulse">
             Consultando treinador e base documental...
           </div>
         )}
@@ -371,12 +371,12 @@ export function ChatPanel() {
               ? 'Limite de perguntas atingido. Novas perguntas liberadas após 24h.'
               : 'Pergunte sobre treino, técnica ou cargas... (Shift+Enter para quebrar linha)'
           }
-          className="flex-1 resize-y min-h-[76px] max-h-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#101E38] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+          className="flex-1 resize-y min-h-[76px] max-h-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1B3159] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
         />
         <button
           type="submit"
           disabled={loading || rateLimited || !prompt.trim()}
-          className="h-10 rounded-lg bg-[#101E38] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1A2F57] disabled:opacity-50 transition"
+          className="h-10 rounded-lg bg-[#1B3159] px-4 py-2 text-sm font-semibold text-white hover:bg-[#254275] disabled:opacity-50 transition"
         >
           Enviar
         </button>

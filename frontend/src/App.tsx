@@ -14,7 +14,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-zinc-200 text-slate-900">
-      <header className="border-b-2 border-white bg-[#101E38]">
+      <header className="border-b-2 border-white bg-[#1B3159]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
           <div className="flex items-center gap-4">
             <img
